@@ -114,12 +114,36 @@ const visiblePostPredicate = `(
 	)
 )`;
 
+function workspacePostFilter(affiliationId: string | null | undefined, parameterIndex: number) {
+	if (affiliationId === undefined) return "";
+	if (affiliationId === null) return `
+		AND NOT EXISTS (
+			SELECT 1 FROM post_affiliations AS workspace_affiliation
+			WHERE workspace_affiliation.post_id = p.id
+		)`;
+	return `
+		AND EXISTS (
+			SELECT 1 FROM post_affiliations AS workspace_affiliation
+			WHERE workspace_affiliation.post_id = p.id
+			  AND workspace_affiliation.affiliation_id = ?${parameterIndex}
+		)`;
+}
+
+function workspaceBinding(affiliationId: string | null | undefined) {
+	return typeof affiliationId === "string" ? [affiliationId] : [];
+}
+
 export async function getDashboardData(
 	env: Env,
 	viewer: AuthenticatedUser,
+	input?: { workspaceAffiliationId?: string | null },
 ): Promise<DashboardData> {
 	const isSiteAdmin = viewer.siteRole === "site_admin" ? 1 : 0;
 	const now = eventDateTimeInputValue(new Date().toISOString());
+	const workspaceAffiliationId = input?.workspaceAffiliationId;
+	const dashboardWorkspaceFilter = workspacePostFilter(workspaceAffiliationId, 3);
+	const eventWorkspaceFilter = workspacePostFilter(workspaceAffiliationId, 4);
+	const workspaceBindings = workspaceBinding(workspaceAffiliationId);
 	const [counts, attention, unreadNotifications, recentPosts, affiliationActivity, upcomingEvents, recentActivity] = await Promise.all([
 		env.DB.prepare(
 			`WITH ${viewerAffiliations}
@@ -151,9 +175,9 @@ export async function getDashboardData(
 			      AND p.status = 'published'
 			      AND e.moderation_status = 'approved'
 			      AND e.starts_at >= ?3
-			      AND ${visiblePostPredicate}) AS upcomingEvents`,
+			      AND ${visiblePostPredicate}${eventWorkspaceFilter}) AS upcomingEvents`,
 		)
-			.bind(viewer.id, isSiteAdmin, now)
+			.bind(viewer.id, isSiteAdmin, now, ...workspaceBindings)
 			.first<DashboardCounts>(),
 		env.DB.prepare(
 			`SELECT
@@ -198,11 +222,11 @@ export async function getDashboardData(
 			 LEFT JOIN events AS e ON e.post_id = p.id
 			 WHERE p.status = 'published'
 			   AND (p.section != 'event' OR e.moderation_status = 'approved')
-			   AND ${visiblePostPredicate}
+			   AND ${visiblePostPredicate}${dashboardWorkspaceFilter}
 			 ORDER BY p.created_at DESC, p.id DESC
 			 LIMIT 3`,
 		)
-			.bind(viewer.id, isSiteAdmin)
+			.bind(viewer.id, isSiteAdmin, ...workspaceBindings)
 			.all<DashboardPost>(),
 		env.DB.prepare(
 			`WITH ${viewerAffiliations}
@@ -228,11 +252,11 @@ export async function getDashboardData(
 			 LEFT JOIN events AS e ON e.post_id = p.id
 			 WHERE p.status = 'published'
 			   AND (p.section != 'event' OR e.moderation_status = 'approved')
-			   AND ${visiblePostPredicate}
+			   AND ${visiblePostPredicate}${dashboardWorkspaceFilter}
 			 GROUP BY p.id
 			 ORDER BY p.created_at DESC, p.id DESC
 			 LIMIT 3`,
-		).bind(viewer.id, isSiteAdmin).all<DashboardAffiliationActivity>(),
+		).bind(viewer.id, isSiteAdmin, ...workspaceBindings).all<DashboardAffiliationActivity>(),
 		env.DB.prepare(
 			 `WITH ${viewerAffiliations}
 			 SELECT p.id AS postId, p.title, e.starts_at AS startsAt,
@@ -253,11 +277,11 @@ export async function getDashboardData(
 			   AND p.status = 'published'
 			   AND e.moderation_status = 'approved'
 			   AND e.starts_at >= ?3
-			   AND ${visiblePostPredicate}
+			   AND ${visiblePostPredicate}${eventWorkspaceFilter}
 			 ORDER BY e.starts_at ASC, p.id ASC
 			 LIMIT 3`,
 		)
-			.bind(viewer.id, isSiteAdmin, now)
+			.bind(viewer.id, isSiteAdmin, now, ...workspaceBindings)
 			.all<DashboardEvent>(),
 		env.DB.prepare(
 			 `WITH ${viewerAffiliations}
@@ -283,11 +307,11 @@ export async function getDashboardData(
 			     WHERE parent_comment.id = c.parent_comment_id AND parent_comment.author_user_id = ?1
 			   ))
 			   AND (p.section != 'event' OR e.moderation_status = 'approved')
-			   AND ${visiblePostPredicate}
+			   AND ${visiblePostPredicate}${dashboardWorkspaceFilter}
 			 ORDER BY c.created_at DESC, c.id DESC
 			 LIMIT 3`,
 		)
-			.bind(viewer.id, isSiteAdmin)
+			.bind(viewer.id, isSiteAdmin, ...workspaceBindings)
 			.all<DashboardActivity>(),
 	]);
 	const attentionCounts = attention ?? {

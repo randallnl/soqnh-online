@@ -9,8 +9,10 @@ import {
 	sectionDefinitions,
 } from "~/lib/content";
 import { mediaUrl } from "~/lib/media";
+import { resolveWorkspaceContext } from "~/lib/workspace-context.server";
 import { getDashboardData } from "~/models/dashboard.server";
 import { canModerateEvents } from "~/models/events.server";
+import { listMemberAffiliations } from "~/models/posts.server";
 
 export function meta(_args: Route.MetaArgs) {
 	return [
@@ -24,11 +26,13 @@ export function meta(_args: Route.MetaArgs) {
 
 export async function loader({ request, context }: Route.LoaderArgs) {
 	const user = await requireAuthenticatedUser(request, context.cloudflare.env);
+	const affiliations = await listMemberAffiliations(context.cloudflare.env, user);
+	const workspace = resolveWorkspaceContext(request, affiliations);
 	const [dashboard, eventModerator] = await Promise.all([
-		getDashboardData(context.cloudflare.env, user),
+		getDashboardData(context.cloudflare.env, user, { workspaceAffiliationId: workspace.affiliationId }),
 		canModerateEvents(context.cloudflare.env, user),
 	]);
-	return { user, dashboard, eventModerator, generatedAt: new Date().toISOString() };
+	return { user, dashboard, workspace, eventModerator, generatedAt: new Date().toISOString() };
 }
 
 const services: Array<{
@@ -174,7 +178,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 						</span>
 					</div>
 					<h1>Welcome back, {loaderData.user.name?.split(/\s+/)[0] || "friend"}.</h1>
-					<p>Here’s what’s happening across the ecosystem.</p>
+					<p>{loaderData.workspace.kind === "general" ? "Content shared with everyone in the General workspace." : `Content shared specifically with ${loaderData.workspace.name}.`}</p>
+					<span className="workspace-view-pill"><Icon name={loaderData.workspace.kind === "general" ? "dashboard" : "people"} size={14} />{loaderData.workspace.name}</span>
 				</div>
 				<Link className="button button--secondary heading-action" to="/events">
 					<Icon name="calendar" size={17} />
@@ -188,7 +193,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 						<div className="panel-heading">
 							<div>
 								<p className="eyebrow">Community pulse</p>
-								<h2>Latest across the ecosystem</h2>
+								<h2>Latest in {loaderData.workspace.name}</h2>
 							</div>
 							<Link to="/updates">See Community Feed</Link>
 						</div>
@@ -215,7 +220,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 												<p>{excerpt(post.body)}</p>
 												<div className="dashboard-attribution">
 													{post.organizationName && post.organizationSlug && <Link aria-label={`View ${post.organizationName}`} className="dashboard-organization-logo" to={`/organizations/${post.organizationSlug}`}><OrganizationIdentity logoObjectKey={post.organizationLogoObjectKey} name={post.organizationName} /></Link>}
-													<small>{post.organizationName || "Ecosystem-wide"} · {formatPostDate(post.createdAt)} · {post.commentCount} {post.commentCount === 1 ? "comment" : "comments"}</small>
+											<small>{post.organizationName || "General workspace"} · {formatPostDate(post.createdAt)} · {post.commentCount} {post.commentCount === 1 ? "comment" : "comments"}</small>
 												</div>
 											</div>
 											{thumbnailUrl && (
@@ -239,16 +244,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 							{attentionTotal > 0 && <span aria-label={`${attentionTotal} items need attention`} className="action-center-total">{attentionTotal}</span>}
 						</div>
 						{dashboard.attentionItems.length === 0 ? <div className="action-center-clear"><span><Icon name="sparkles" size={20} /></span><div><strong>You’re all caught up</strong><p>No pending actions need your attention right now.</p></div></div> : <div className="action-center-grid">{dashboard.attentionItems.map((item) => <Link className={`action-center-item action-center-item--${item.tone}`} key={item.id} to={item.to}><span className="action-center-icon"><Icon name={item.id === "notifications" ? "bell" : item.id === "profile" ? "user" : item.id === "event-review" ? "calendar" : item.id.includes("review") ? "clipboard" : item.id === "organization" ? "building" : "activity"} size={19} /></span><div><strong>{item.title}</strong><p>{item.detail}</p></div>{item.count !== null && <b>{item.count}</b>}<Icon className="action-center-arrow" name="chevron-right" size={17} /></Link>)}</div>}
-					</section>
-
-					<section className="panel feed-panel">
-						<div className="panel-heading"><div><p className="eyebrow">Your affiliations</p><h2>Latest coalition activity</h2></div><Link to="/affiliations">Open My Affiliations</Link></div>
-						{dashboard.affiliationActivity.length === 0 ? <div className="empty-state empty-state--compact dashboard-empty-state"><Icon name="people" size={25} /><strong>No recent affiliation activity</strong><p>Updates tagged to affiliations you belong to will appear here.</p></div> : <div className="feed-list">{dashboard.affiliationActivity.map((post) => {
-							const routeSection = routeSectionForDatabase(post.section);
-							const section = sectionDefinitions[routeSection];
-							const thumbnailUrl = mediaUrl(post.thumbnailObjectKey) ?? post.thumbnailUrl;
-							return <article className="feed-item" key={post.id}><span className={`feed-icon feed-icon--${feedColors[post.section]}`}><Icon name={section.icon} size={20} /></span><div><p className="feed-type">{post.affiliationNames.split(",").join(" · ")}</p><h3><Link to={`/posts/${post.id}`}>{post.title}</Link></h3><p>{excerpt(post.body)}</p><div className="dashboard-attribution">{post.organizationName && post.organizationSlug && <Link aria-label={`View ${post.organizationName}`} className="dashboard-organization-logo" to={`/organizations/${post.organizationSlug}`}><OrganizationIdentity logoObjectKey={post.organizationLogoObjectKey} name={post.organizationName} /></Link>}<small>{post.organizationName || "Ecosystem-wide"} · {formatPostDate(post.createdAt)}</small></div></div>{thumbnailUrl && <Link aria-label={`Open ${post.title}`} className="feed-thumbnail" to={`/posts/${post.id}`}><img alt="" loading="lazy" referrerPolicy={post.thumbnailObjectKey ? undefined : "no-referrer"} src={thumbnailUrl} /></Link>}<Link aria-label={`Open ${post.title}`} className="icon-button subtle-button" to={`/posts/${post.id}`}><Icon name="chevron-right" size={18} /></Link></article>;
-						})}</div>}
 					</section>
 
 					{loaderData.user.siteRole === "site_admin" && (

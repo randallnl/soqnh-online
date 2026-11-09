@@ -497,6 +497,7 @@ export const projects = sqliteTable("projects", {
 		{ onDelete: "set null" },
 	),
 	targetDate: text("target_date"),
+	taskEmail: text("task_email"),
 }, (table) => [
 	check(
 		"projects_project_status_check",

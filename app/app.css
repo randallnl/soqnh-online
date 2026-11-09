@@ -232,7 +232,60 @@ h3 {
 
 .app-frame {
 	min-height: 100vh;
+	--workspace-accent: var(--coral-600);
+	--workspace-accent-dark: var(--coral-700);
+	--workspace-accent-soft: var(--plum-50);
+	--workspace-sidebar: var(--ink-800);
+	--workspace-topbar: rgba(255, 252, 234, 0.94);
 }
+
+.app-frame[data-workspace-tone="plum"] {
+	--workspace-accent: #8c3f91;
+	--workspace-accent-dark: #6d2f72;
+	--workspace-accent-soft: #f6ebf8;
+	--workspace-sidebar: #35223f;
+	--workspace-topbar: rgba(250, 240, 252, 0.94);
+}
+
+.app-frame[data-workspace-tone="blue"] {
+	--workspace-accent: #326d9f;
+	--workspace-accent-dark: #24547c;
+	--workspace-accent-soft: #e8f3fa;
+	--workspace-sidebar: #213847;
+	--workspace-topbar: rgba(237, 247, 251, 0.95);
+}
+
+.app-frame[data-workspace-tone="green"] {
+	--workspace-accent: #34745e;
+	--workspace-accent-dark: #285c4a;
+	--workspace-accent-soft: #e8f5ef;
+	--workspace-sidebar: #203b35;
+	--workspace-topbar: rgba(239, 249, 244, 0.95);
+}
+
+.app-frame[data-workspace-tone="gold"] {
+	--workspace-accent: #a45a16;
+	--workspace-accent-dark: #7e4310;
+	--workspace-accent-soft: #fff1d4;
+	--workspace-sidebar: #433427;
+	--workspace-topbar: rgba(255, 247, 229, 0.95);
+}
+
+.app-frame[data-workspace-tone="rose"] {
+	--workspace-accent: #a63c68;
+	--workspace-accent-dark: #7f2c4e;
+	--workspace-accent-soft: #fdebf3;
+	--workspace-sidebar: #402632;
+	--workspace-topbar: rgba(255, 241, 247, 0.95);
+}
+
+.app-frame .button--primary {
+	background: var(--workspace-accent);
+	box-shadow: 0 7px 0 color-mix(in srgb, var(--workspace-accent) 18%, transparent);
+}
+
+.app-frame .button--primary:hover { background: var(--workspace-accent-dark); }
+.app-frame .eyebrow { color: var(--workspace-accent); }
 
 .sidebar {
 	position: fixed;
@@ -244,9 +297,9 @@ h3 {
 	padding: 20px 14px 16px;
 	color: rgba(255, 255, 255, 0.78);
 	background:
-		radial-gradient(circle at 15% 4%, rgba(244, 154, 199, 0.25), transparent 31%),
+		radial-gradient(circle at 15% 4%, color-mix(in srgb, var(--workspace-accent) 34%, transparent), transparent 31%),
 		radial-gradient(circle at 86% 92%, rgba(105, 55, 139, 0.55), transparent 42%),
-		var(--ink-800);
+		var(--workspace-sidebar);
 	box-shadow: 5px 0 0 rgba(18, 18, 18, 0.06);
 }
 
@@ -347,7 +400,7 @@ h3 {
 	width: 3px;
 	height: 19px;
 	border-radius: 999px;
-	background: #89c5b2;
+	background: var(--workspace-accent);
 	content: "";
 	opacity: 0;
 	transform: scaleY(0.4);
@@ -381,7 +434,7 @@ h3 {
 }
 
 .nav-item--active svg {
-	color: var(--plum-700);
+	color: var(--workspace-accent);
 }
 
 .nav-badge {
@@ -415,8 +468,8 @@ h3 {
 	width: 31px;
 	height: 31px;
 	border-radius: 8px;
-	color: #ffd5e7;
-	background: rgba(244, 154, 199, 0.14);
+	color: #fff;
+	background: color-mix(in srgb, var(--workspace-accent) 42%, transparent);
 }
 
 .sidebar-callout strong {
@@ -513,13 +566,65 @@ h3 {
 	height: var(--topbar-height);
 	padding: 0 32px;
 	border-bottom: 1px solid rgba(18, 18, 18, 0.11);
-	background: rgba(255, 252, 234, 0.92);
+	background: var(--workspace-topbar);
 	backdrop-filter: blur(14px);
 }
 
 .topbar-start {
 	display: flex;
 	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.workspace-context-switcher {
+	min-width: 0;
+	width: min(100%, 270px);
+}
+
+.workspace-context-switcher label {
+	display: grid;
+	gap: 3px;
+}
+
+.workspace-context-switcher label > span {
+	color: var(--ink-500);
+	font-size: 0.64rem;
+	font-weight: 800;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.workspace-context-switcher select {
+	width: 100%;
+	height: 38px;
+	padding: 0 34px 0 11px;
+	border: 1px solid color-mix(in srgb, var(--workspace-accent) 42%, var(--ink-200));
+	border-radius: 9px;
+	color: var(--ink-950);
+	background-color: var(--surface);
+	font-size: 0.78rem;
+	font-weight: 760;
+	cursor: pointer;
+}
+
+.workspace-context-switcher select:focus-visible {
+	outline-color: var(--workspace-accent);
+}
+
+.workspace-view-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	width: fit-content;
+	padding: 6px 9px;
+	margin-top: 10px;
+	border: 1px solid color-mix(in srgb, var(--workspace-accent) 30%, var(--ink-200));
+	border-radius: 999px;
+	color: var(--workspace-accent-dark);
+	background: var(--workspace-accent-soft);
+	font-size: 0.74rem;
+	font-weight: 800;
 }
 
 .mobile-page-title {
@@ -2213,6 +2318,14 @@ h3 {
 	font-weight: 600;
 }
 
+.post-affiliation-picker > div label > span {
+	display: grid;
+	gap: 2px;
+}
+
+.post-affiliation-picker > div label strong { font-size: 0.8rem; }
+.post-affiliation-picker > div label small { color: var(--ink-500); font-size: 0.7rem; font-weight: 500; }
+
 .post-affiliation-picker input[type="checkbox"] {
 	width: auto;
 	min-height: 0;
@@ -2982,6 +3095,32 @@ h3 {
 	gap: 8px;
 	margin-left: auto;
 }
+
+.project-task-email {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 14px 16px;
+	margin: 18px 0;
+	border: 1px solid color-mix(in srgb, var(--workspace-accent) 28%, var(--ink-200));
+	border-radius: 12px;
+	background: var(--workspace-accent-soft);
+}
+
+.project-task-email > span {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	color: #fff;
+	background: var(--workspace-accent);
+}
+
+.project-task-email div { display: grid; gap: 3px; min-width: 0; }
+.project-task-email small { color: var(--ink-500); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+.project-task-email a { color: var(--workspace-accent-dark); overflow-wrap: anywhere; }
+.project-task-email p { margin: 0; color: var(--ink-600); font-size: 0.8rem; }
 
 .event-review-banner {
 	display: grid;
@@ -5102,7 +5241,11 @@ h3 {
 
 	.topbar-start {
 		gap: 10px;
+		min-width: 0;
 	}
+
+	.workspace-context-switcher { width: min(100%, 250px); }
+	.workspace-context-switcher label > span { display: none; }
 
 	.mobile-page-title {
 		display: block;
@@ -5200,6 +5343,10 @@ h3 {
 	.topbar {
 		padding-inline: 14px;
 	}
+
+	.mobile-page-title { display: none; }
+	.workspace-context-switcher { width: min(58vw, 220px); }
+	.workspace-context-switcher select { font-size: 0.73rem; }
 
 	.topbar-actions .button span {
 		display: none;

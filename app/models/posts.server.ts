@@ -69,6 +69,7 @@ export type PostRecord = {
 	eventImageUrl: string | null;
 	eventModerationStatus: "pending" | "approved" | "rejected" | null;
 	eventRejectionReason: string | null;
+	projectTaskEmail: string | null;
 };
 
 export type EventDetailsInput = {
@@ -311,6 +312,7 @@ export async function listSectionPosts(
 		tag: string | null;
 		organizationId: string | null;
 		affiliationIds?: string[] | null;
+		generalOnly?: boolean;
 		eventTiming?: EventTiming;
 		page: number;
 	},
@@ -320,8 +322,10 @@ export async function listSectionPosts(
 	const eventTiming = input.section === "event" ? input.eventTiming ?? "upcoming" : "all";
 	const today = todayInNewHampshire();
 	const affiliationIds = input.affiliationIds ?? null;
-	const affiliationFilter = affiliationIds === null
-		? ""
+	const affiliationFilter = input.generalOnly
+		? " AND NOT EXISTS (SELECT 1 FROM post_affiliations AS workspace_affiliation WHERE workspace_affiliation.post_id = p.id)"
+		: affiliationIds === null
+			? ""
 		: affiliationIds.length === 0
 			? " AND 0"
 			: ` AND EXISTS (
@@ -408,6 +412,7 @@ export async function listSectionPosts(
 			        e.registration_url AS eventRegistrationUrl, e.source_url AS eventSourceUrl,
 			        e.image_url AS eventImageUrl, e.moderation_status AS eventModerationStatus,
 			        e.rejection_reason AS eventRejectionReason,
+			        project.task_email AS projectTaskEmail,
 			        (SELECT count(*) FROM comments WHERE post_id = p.id AND status = 'published') AS commentCount,
 			        (SELECT count(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'support') AS supportCount,
 			        EXISTS (SELECT 1 FROM post_reactions WHERE post_id = p.id AND user_id = ?1 AND reaction = 'support') AS viewerSupported,
@@ -442,6 +447,7 @@ export async function listSectionPosts(
 			 JOIN users AS u ON u.id = p.author_user_id
 			 LEFT JOIN organizations AS o ON o.id = p.organization_id
 			 LEFT JOIN events AS e ON e.post_id = p.id
+			 LEFT JOIN projects AS project ON project.post_id = p.id
 			 WHERE p.section = ?2 AND p.status = 'published'
 			   AND (p.section != 'event' OR e.moderation_status = 'approved')
 			   AND (?3 IS NULL OR p.organization_id = ?3)
@@ -600,6 +606,7 @@ export async function getPostById(env: Env, viewer: AuthenticatedUser, postId: s
 		        e.registration_url AS eventRegistrationUrl, e.source_url AS eventSourceUrl,
 		        e.image_url AS eventImageUrl, e.moderation_status AS eventModerationStatus,
 		        e.rejection_reason AS eventRejectionReason,
+		        project.task_email AS projectTaskEmail,
 		        (SELECT count(*) FROM comments WHERE post_id = p.id AND status = 'published') AS commentCount,
 		        (SELECT count(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'support') AS supportCount,
 			        EXISTS (SELECT 1 FROM post_reactions WHERE post_id = p.id AND user_id = ?1 AND reaction = 'support') AS viewerSupported,
@@ -634,6 +641,7 @@ export async function getPostById(env: Env, viewer: AuthenticatedUser, postId: s
 		 JOIN users AS u ON u.id = p.author_user_id
 		 LEFT JOIN organizations AS o ON o.id = p.organization_id
 		 LEFT JOIN events AS e ON e.post_id = p.id
+		 LEFT JOIN projects AS project ON project.post_id = p.id
 		 WHERE p.id = ?2
 			   AND (
 			     ?3 = 1
@@ -671,6 +679,7 @@ export async function createPost(
 		tags: string[];
 		affiliationIds?: string[];
 		event?: EventDetailsInput;
+		projectTaskEmail?: string | null;
 		attachment?: ContentImageAttachment | null;
 		attachments?: ContentImageAttachment[];
 		submissionId?: string | null;
@@ -703,6 +712,9 @@ export async function createPost(
 			  moderation_status, reviewed_by_user_id, reviewed_at, rejection_reason)
 			 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 'pending', NULL, NULL, NULL)`,
 		).bind(id, input.event.startsAt, input.event.endsAt, input.event.locationName, input.event.locationUrl, input.event.registrationUrl, input.event.sourceUrl, input.event.imageUrl)] : []),
+		...(input.section === "project" ? [env.DB.prepare(
+			"INSERT INTO projects (post_id, task_email) VALUES (?1, ?2)",
+		).bind(id, input.projectTaskEmail ?? null)] : []),
 		...input.tags.map((tag) => env.DB.prepare("INSERT INTO post_tags (post_id, tag) VALUES (?1, ?2)").bind(id, tag)),
 		...affiliationIds.map((affiliationId) => env.DB.prepare(
 			"INSERT INTO post_affiliations (post_id, affiliation_id, created_at) VALUES (?1, ?2, ?3)",
@@ -744,6 +756,7 @@ export async function updatePost(
 		tags: string[];
 		affiliationIds?: string[];
 		event?: EventDetailsInput;
+		projectTaskEmail?: string | null;
 		attachment?: ContentImageAttachment | null;
 	},
 ) {
@@ -772,6 +785,10 @@ export async function updatePost(
 			 moderation_status = 'pending', reviewed_by_user_id = NULL, reviewed_at = NULL, rejection_reason = NULL
 			 WHERE post_id = ?8`,
 		).bind(input.event.startsAt, input.event.endsAt, input.event.locationName, input.event.locationUrl, input.event.registrationUrl, input.event.sourceUrl, input.event.imageUrl, input.postId)] : []),
+		...(existing.section === "project" ? [env.DB.prepare(
+			`INSERT INTO projects (post_id, task_email) VALUES (?1, ?2)
+			 ON CONFLICT(post_id) DO UPDATE SET task_email = excluded.task_email`,
+		).bind(input.postId, input.projectTaskEmail ?? null)] : []),
 		env.DB.prepare("DELETE FROM post_tags WHERE post_id = ?1").bind(input.postId),
 		...input.tags.map((tag) => env.DB.prepare("INSERT INTO post_tags (post_id, tag) VALUES (?1, ?2)").bind(input.postId, tag)),
 		env.DB.prepare("DELETE FROM post_affiliations WHERE post_id = ?1").bind(input.postId),

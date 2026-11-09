@@ -21,6 +21,7 @@ export default [
 	route("api/scraper/events", "routes/api-scraper-events.ts"),
 	route("invite/accept", "routes/invite-accept.tsx"),
 	route("logout", "routes/logout.ts"),
+	route("workspace-context", "routes/workspace-context.ts"),
 	route("media/*", "routes/media.ts"),
 	layout("routes/dashboard-layout.tsx", [
 		route("home", "routes/home.tsx"),

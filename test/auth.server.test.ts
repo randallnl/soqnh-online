@@ -4,6 +4,7 @@ import type { D1Migration } from "@cloudflare/vitest-pool-workers";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { sanitizeReturnTo } from "../app/lib/auth";
+import { resolveWorkspaceContext, serializeWorkspaceContextCookie } from "../app/lib/workspace-context.server";
 import { createInvitationEmailContent, createMagicLinkEmailContent, createMentionEmailContent, createSupportEmailContent, createWeeklyDigestEmailContent } from "../app/lib/email.server";
 import {
 	consumeLoginToken,
@@ -1070,6 +1071,22 @@ describe("authentication primitives", () => {
 		expect(slugifyAffiliationName("  NH Queer Consortium  ")).toBe(
 			"nh-queer-consortium",
 		);
+	});
+});
+
+describe("workspace context", () => {
+	const affiliations = [{ id: "aff-shared", name: "Shared Coalition", slug: "shared-coalition" }];
+
+	it("defaults to General workspace and only restores an available affiliation", () => {
+		const baseRequest = new Request("https://connect.queerlective.com/home");
+		expect(resolveWorkspaceContext(baseRequest, affiliations)).toMatchObject({ kind: "general", name: "General workspace" });
+
+		const setCookie = serializeWorkspaceContextCookie(baseRequest, "aff-shared");
+		const request = new Request("https://connect.queerlective.com/events", { headers: { Cookie: setCookie.split(";")[0] } });
+		expect(resolveWorkspaceContext(request, affiliations)).toMatchObject({ kind: "affiliation", affiliationId: "aff-shared", name: "Shared Coalition" });
+		expect(resolveWorkspaceContext(request, [])).toMatchObject({ kind: "general", affiliationId: null });
+		expect(setCookie).toContain("HttpOnly");
+		expect(setCookie).toContain("Secure");
 	});
 });
 
@@ -2239,8 +2256,10 @@ describe("content feeds and post permissions", () => {
 
 		const ecosystemPost = await createPost(env, activeUser, { ...input, affiliationIds: [] });
 		expect((await listSectionPosts(env, thirdMember, { section: "update", tag: null, organizationId: null, page: 1 })).posts.map((post) => post.id)).toContain(ecosystemPost.id);
+		expect((await listSectionPosts(env, thirdMember, { section: "update", tag: null, organizationId: null, generalOnly: true, page: 1 })).posts.map((post) => post.id)).toEqual([ecosystemPost.id]);
 		await expect(createPost(env, activeUser, { ...input, affiliationIds: ["aff-other"] })).rejects.toMatchObject({ reason: "affiliation-unavailable" });
-		await expect(createPost(env, activeUser, { ...input, affiliationIds: ["aff-shared"] })).resolves.toHaveProperty("id");
+		const affiliatedPost = await createPost(env, activeUser, { ...input, affiliationIds: ["aff-shared"] });
+		expect((await listSectionPosts(env, activeUser, { section: "update", tag: null, organizationId: null, generalOnly: true, page: 1 })).posts.map((post) => post.id)).not.toContain(affiliatedPost.id);
 	});
 
 	it("requires direct membership for organization-only posts", async () => {
@@ -2265,6 +2284,33 @@ describe("content feeds and post permissions", () => {
 		await expect(getPostById(env, secondMember, created.id)).resolves.toBeNull();
 		await setOrganizationMembership(env, siteAdmin, { organizationId: "org-one", userId: secondMember.id, role: "viewer" });
 		await expect(getPostById(env, secondMember, created.id)).resolves.toMatchObject({ id: created.id });
+	});
+
+	it("stores and updates a Monday email-to-task address for projects", async () => {
+		await seedUser();
+		const created = await createPost(env, activeUser, {
+			organizationId: null,
+			section: "project",
+			title: "Coordinated outreach",
+			body: "Coordinate the next round of statewide outreach work.",
+			visibility: "members",
+			status: "published",
+			tags: [],
+			projectTaskEmail: "outreach-board@example.monday.com",
+		});
+		expect(await getPostById(env, activeUser, created.id)).toMatchObject({ projectTaskEmail: "outreach-board@example.monday.com" });
+
+		await updatePost(env, activeUser, {
+			postId: created.id,
+			organizationId: null,
+			title: "Coordinated outreach",
+			body: "Coordinate the next round of statewide outreach work.",
+			visibility: "members",
+			status: "published",
+			tags: [],
+			projectTaskEmail: "updated-board@example.monday.com",
+		});
+		expect(await getPostById(env, activeUser, created.id)).toMatchObject({ projectTaskEmail: "updated-board@example.monday.com" });
 	});
 
 	it("enforces contributor authoring and organization-admin editing", async () => {
@@ -2752,6 +2798,8 @@ describe("dashboard data", () => {
 			expect.objectContaining({ id: "profile", count: null }),
 			expect.objectContaining({ id: "requests", count: 1, to: "/profile" }),
 		]));
+		expect((await getDashboardData(env, activeUser, { workspaceAffiliationId: "aff-shared" })).recentPosts.map((post) => post.id)).toEqual([affiliatedPost.id]);
+		expect((await getDashboardData(env, activeUser, { workspaceAffiliationId: null })).recentPosts).toEqual([]);
 	});
 
 	it("scopes moderation counts and lists only approved future events", async () => {

@@ -8,6 +8,8 @@ import { organizationCategoryLabel, organizationCategoryTone, parseOrganizationC
 import { listPublishedOrganizations, listPublishedUpcomingCalendarEvents } from "~/models/public-directory.server";
 import { listActivePublicSpotlights } from "~/models/public-spotlights.server";
 
+const DIRECTORY_PREVIEW_LIMIT = 6;
+
 function todayInNewHampshire() {
 	const parts = new Intl.DateTimeFormat("en-CA", {
 		year: "numeric",
@@ -63,7 +65,7 @@ export async function loader({ context }: Route.LoaderArgs) {
 	]);
 	return {
 		organizationCount: organizations.length,
-		organizations: organizations.slice(0, 3),
+		organizations: organizations.slice(0, DIRECTORY_PREVIEW_LIMIT),
 		upcomingEvents,
 		spotlights,
 	};

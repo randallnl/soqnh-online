@@ -16,10 +16,11 @@ import { imageUploadAccept, mediaUrl, type ContentImageAttachment } from "~/lib/
 import { deleteContentImage, ImageUploadError, requireUploadRequestSize, uploadContentImage } from "~/lib/media.server";
 import { sendMentionNotificationEmails, sendSupportNotificationEmail } from "~/lib/notification-email.server";
 import { ensureSubmissionId } from "~/lib/submission.client";
+import { resolveWorkspaceContext } from "~/lib/workspace-context.server";
 import { CommentMutationError, createComment, listFeedCommentPreviews } from "~/models/comments.server";
 import { InteractionMutationError, listMentionableMembers, syncPostMentions, togglePostSupport } from "~/models/interactions.server";
 import { listVisibleOrganizations } from "~/models/organizations.server";
-import { archivePost, createPost, deleteCommunityUpdate, getPostById, listAvailablePostAffiliations, listPostOrganizations, listSectionPosts, PostMutationError } from "~/models/posts.server";
+import { archivePost, createPost, deleteCommunityUpdate, getPostById, listAvailablePostAffiliations, listMemberAffiliations, listPostOrganizations, listSectionPosts, PostMutationError } from "~/models/posts.server";
 import { listVisibleMembers } from "~/models/profiles.server";
 import { SubmissionInProgressError } from "~/models/submissions.server";
 
@@ -56,8 +57,18 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
 	const requestedTiming = url.searchParams.get("when");
 	const eventTiming: EventTiming = params.section === "events" && isEventTiming(requestedTiming) ? requestedTiming : params.section === "events" ? "upcoming" : "all";
 	const section = sectionDefinitions[params.section];
+	const memberAffiliations = await listMemberAffiliations(context.cloudflare.env, user);
+	const workspace = resolveWorkspaceContext(request, memberAffiliations);
 	const [feed, visibleOrganizations, authoringOrganizations, visibleMembers, availableAffiliations] = await Promise.all([
-		listSectionPosts(context.cloudflare.env, user, { section: section.databaseValue, tag, organizationId, eventTiming, page }),
+		listSectionPosts(context.cloudflare.env, user, {
+			section: section.databaseValue,
+			tag,
+			organizationId,
+			eventTiming,
+			page,
+			generalOnly: workspace.kind === "general",
+			affiliationIds: workspace.kind === "affiliation" ? [workspace.affiliationId] : null,
+		}),
 		listVisibleOrganizations(context.cloudflare.env, user),
 		listPostOrganizations(context.cloudflare.env, user),
 		listVisibleMembers(context.cloudflare.env, user),
@@ -80,6 +91,7 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
 	return {
 		sectionKey: params.section,
 		section,
+		workspace,
 		feed,
 		visibleOrganizations,
 		availableAffiliations,
@@ -272,7 +284,7 @@ export default function Section({ loaderData }: Route.ComponentProps) {
 			<section className={`section-hero${sectionKey === "updates" ? " section-hero--community" : ""}`}>
 				<div className="section-hero-copy">
 					<span className="section-hero-icon"><Icon name={section.icon} size={24} /></span>
-					<div><p className="eyebrow">{section.eyebrow}</p><h1>{section.title}</h1><p>{section.description}</p></div>
+					<div><p className="eyebrow">{section.eyebrow} · {loaderData.workspace.name}</p><h1>{section.title}</h1><p>{loaderData.workspace.kind === "general" ? `${section.description} This view includes content shared with every member.` : `${section.description} This view is filtered to content shared with ${loaderData.workspace.name}.`}</p><span className="workspace-view-pill"><Icon name={loaderData.workspace.kind === "general" ? "dashboard" : "people"} size={14} />{loaderData.workspace.name}</span></div>
 				</div>
 				<div className="section-hero-actions">{sectionKey === "events" && loaderData.canModerateEvents && <Link className="button button--secondary" to="/events/moderation"><Icon name="settings" size={17} />Moderate</Link>}{sectionKey !== "updates" && loaderData.canCreate && <Link className="button button--primary" to={`/posts/new?section=${sectionKey}`}><Icon name="plus" size={17} />{section.action}</Link>}</div>
 			</section>
@@ -293,7 +305,7 @@ export default function Section({ loaderData }: Route.ComponentProps) {
 					<label className="community-image-upload">Image <span>(optional)</span><input accept={imageUploadAccept} name="image" type="file" /><small>PNG, JPG, WebP, or GIF. Maximum 10 MB.</small></label>
 					<details className="community-update-audience">
 						<summary>Choose audience</summary>
-						<p>Community updates default to Ecosystem-wide. Select affiliations to limit this update to those coalition spaces.</p>
+						<p>Posting is independent from the workspace you are viewing. Choose General workspace for all members, or select an affiliation for a narrower audience.</p>
 						<AffiliationAudiencePicker affiliations={loaderData.availableAffiliations} key={`audience-${updateComposerKey}`} />
 					</details>
 					<div className="community-update-composer-actions"><span>{updateFetcher.state === "submitting" ? "Uploading and posting your update…" : "Community posts are shared with your selected audience."}</span><button className="button button--primary" disabled={updateFetcher.state !== "idle"} type="submit">{updateFetcher.state === "submitting" ? "Posting update…" : "Post update"}</button></div>
@@ -309,11 +321,11 @@ export default function Section({ loaderData }: Route.ComponentProps) {
 					<button className="button button--secondary" type="submit"><Icon name="search" size={16} /> Apply filters</button>
 					{(filters.tag || filters.organizationId || (sectionKey === "events" && filters.eventTiming !== "upcoming")) && <Link className="content-clear-link" to={`/${sectionKey}`}>Clear</Link>}
 				</Form>
-				<p>{feed.total} {feed.total === 1 ? "post" : "posts"} visible to you</p>
+				<p>{feed.total} {feed.total === 1 ? "post" : "posts"} in {loaderData.workspace.name}</p>
 			</section>
 
 			{feed.posts.length === 0 ? (
-				<section className="panel empty-state content-empty-state"><Icon name={section.icon} size={28} /><strong>No posts match this view</strong><p>{loaderData.canCreate ? "Start the conversation with the first post." : "Try another filter or check back later."}</p></section>
+				<section className="panel empty-state content-empty-state"><Icon name={section.icon} size={28} /><strong>No posts in {loaderData.workspace.name}</strong><p>{loaderData.canCreate ? "You can add content here and choose General workspace or any affiliation you can access as its audience." : "Try another filter or check back later."}</p></section>
 			) : (
 				<section className={`content-feed${sectionKey === "events" ? " content-feed--events" : ""}${sectionKey === "projects" ? " content-feed--projects" : ""}`} aria-label={`${section.title} posts`}>
 					{feed.posts.map((post) => {
@@ -340,7 +352,7 @@ export default function Section({ loaderData }: Route.ComponentProps) {
 							) : (
 								<div className="content-card-meta">
 									<IdentityAvatar name={post.authorName || "Member"} objectKey={post.authorAvatarObjectKey} />
-									<div>{loaderData.visibleMemberIds.includes(post.authorUserId) ? <Link className="identity-name-link" to={`/members/${post.authorUserId}`}><strong>{post.authorName || "Member"}</strong></Link> : <strong>{post.authorName || "Member"}</strong>}<p>{post.organizationName ? <Link to={`/organizations/${post.organizationSlug}`}>{post.organizationName}</Link> : "Ecosystem-wide"} · {formatDate(post.createdAt)}</p></div>
+									<div>{loaderData.visibleMemberIds.includes(post.authorUserId) ? <Link className="identity-name-link" to={`/members/${post.authorUserId}`}><strong>{post.authorName || "Member"}</strong></Link> : <strong>{post.authorName || "Member"}</strong>}<p>{post.organizationName ? <Link to={`/organizations/${post.organizationSlug}`}>{post.organizationName}</Link> : "General workspace"} · {formatDate(post.createdAt)}</p></div>
 									{post.section !== "update" && <span className="visibility-pill">{post.visibility === "organization" ? "Organization only" : "Shared network"}</span>}
 								</div>
 							)}

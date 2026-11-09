@@ -19,6 +19,7 @@ import type { MentionTarget } from "~/components/mention-textarea";
 
 const optionalOrganization = z.preprocess((value) => typeof value === "string" && value.trim() ? value.trim() : null, z.string().max(100).nullable());
 const optionalSubmissionId = z.preprocess((value) => typeof value === "string" && value.trim() ? value.trim() : null, z.string().uuid().nullable());
+const optionalProjectTaskEmail = z.preprocess((value) => typeof value === "string" && value.trim() ? value.trim() : null, z.email("Enter a valid Monday task email").max(320).nullable());
 const formSchema = z.object({
 	section: z.enum(contentSections),
 	title: z.string().trim().min(3, "Enter a title").max(180),
@@ -27,6 +28,7 @@ const formSchema = z.object({
 	visibility: z.enum(postVisibilities),
 	status: z.enum(postStatuses),
 	tags: z.string().max(320),
+	projectTaskEmail: optionalProjectTaskEmail,
 	submissionId: optionalSubmissionId,
 });
 

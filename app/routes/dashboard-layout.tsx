@@ -6,8 +6,10 @@ import type { Route } from "./+types/dashboard-layout";
 import { Icon, type IconName } from "~/components/icon";
 import { IdentityAvatar } from "~/components/identity-avatar";
 import { requireAuthenticatedUser } from "~/lib/auth.server";
+import { resolveWorkspaceContext } from "~/lib/workspace-context.server";
 import { listManagedOrganizations } from "~/models/organizations.server";
 import { countUnreadNotifications } from "~/models/notifications.server";
+import { listMemberAffiliations } from "~/models/posts.server";
 import { isOwnProfileComplete } from "~/models/profiles.server";
 
 type NavigationItem = {
@@ -21,7 +23,6 @@ const primaryNavigation: NavigationItem[] = [
 	{ label: "Events", to: "/events", icon: "calendar" },
 	{ label: "Projects", to: "/projects", icon: "clipboard" },
 	{ label: "Community Feed", to: "/updates", icon: "message" },
-	{ label: "My Affiliations", to: "/affiliations", icon: "people" },
 ];
 
 const communityNavigation: NavigationItem[] = [
@@ -88,13 +89,14 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 		throw redirect("/profile?onboarding=1");
 	}
 	if (!profileComplete) {
-		return { user: { ...user, avatarObjectKey: identity?.avatarObjectKey ?? null }, managedOrganizations: [], unreadCount: 0, profileComplete };
+		return { user: { ...user, avatarObjectKey: identity?.avatarObjectKey ?? null }, managedOrganizations: [], affiliations: [], workspace: resolveWorkspaceContext(request, []), unreadCount: 0, profileComplete };
 	}
-	const [managedOrganizations, unreadCount] = await Promise.all([
+	const [managedOrganizations, affiliations, unreadCount] = await Promise.all([
 		listManagedOrganizations(context.cloudflare.env, user),
+		listMemberAffiliations(context.cloudflare.env, user),
 		countUnreadNotifications(context.cloudflare.env, user),
 	]);
-	return { user: { ...user, avatarObjectKey: identity?.avatarObjectKey ?? null }, managedOrganizations, unreadCount, profileComplete };
+	return { user: { ...user, avatarObjectKey: identity?.avatarObjectKey ?? null }, managedOrganizations, affiliations, workspace: resolveWorkspaceContext(request, affiliations), unreadCount, profileComplete };
 }
 
 export function shouldRevalidate({ currentUrl, nextUrl, formMethod, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
@@ -113,6 +115,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
 	const createMenuRef = useRef<HTMLDivElement>(null);
 	const searchInputRef = useRef<HTMLInputElement>(null);
 	const { user } = loaderData;
+	const workspace = loaderData.workspace;
 	const managedNavigation: NavigationItem[] = loaderData.managedOrganizations.map((organization) => ({
 		label: organization.name,
 		to: `/organizations/${organization.slug}/manage`,
@@ -159,7 +162,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
 	}
 
 	return (
-		<div className="app-frame">
+		<div className="app-frame" data-workspace-tone={workspace.tone}>
 			<a className="skip-link" href="#main-content">
 				Skip to content
 			</a>
@@ -177,7 +180,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
 						<img alt="" className="brand-logo" src="/brand/queerlective-round.png" />
 						<span>
 							<strong>NH Connect</strong>
-							<small>Community Network</small>
+							<small>{workspace.kind === "general" ? "General workspace" : workspace.name}</small>
 						</span>
 					</Link>
 					<button
@@ -226,8 +229,8 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
 						<Icon name="sparkles" size={17} />
 					</span>
 					<div>
-						<strong>Private workspace</strong>
-						<p>Private · Affiliation-aware</p>
+						<strong>{workspace.name}</strong>
+						<p>{workspace.kind === "general" ? "Shared with every member" : "Affiliation-specific space"}</p>
 					</div>
 				</div>
 
@@ -258,6 +261,16 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
 							<Icon name="menu" />
 						</button>
 						<p className="mobile-page-title">{currentPage}</p>
+						<Form action="/workspace-context" className="workspace-context-switcher" method="post">
+							<input name="returnTo" type="hidden" value={`${location.pathname}${location.search}`} />
+							<label htmlFor="workspace-context-select"><span>Current workspace</span>
+								<select aria-label="Current workspace" id="workspace-context-select" name="workspace" onChange={(event) => event.currentTarget.form?.requestSubmit()} value={workspace.kind === "affiliation" ? workspace.affiliationId : "general"}>
+									<option value="general">General workspace · all members</option>
+									{loaderData.affiliations.map((affiliation) => <option key={affiliation.id} value={affiliation.id}>{affiliation.name} · affiliation</option>)}
+								</select>
+							</label>
+							<button className="sr-only" type="submit">Switch workspace</button>
+						</Form>
 					</div>
 					<Form action="/search" className="search-box" method="get" role="search">
 						<label className="sr-only" htmlFor="topbar-search">Search the workspace</label>

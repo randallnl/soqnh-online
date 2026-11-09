@@ -19,7 +19,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 const quickStart = [
 	{ title: "Complete your profile", body: "Add the name, role, pronouns, location, and bio you want other signed-in members to see.", to: "/profile", action: "Edit your profile" },
 	{ title: "Connect to your organizations", body: "Claim the organizations you work with and choose your role. An administrator reviews the request before access changes.", to: "/profile", action: "Request a role" },
-	{ title: "Request affiliation access", body: "Affiliations are coalition-specific spaces. Request access from your profile; a site administrator must approve it.", to: "/profile", action: "View affiliations" },
+	{ title: "Switch workspace context", body: "Use the selector at the top of every workspace page to move between General workspace and affiliations you can access.", to: "/home", action: "Open the workspace" },
 	{ title: "Join the conversation", body: "Share a Community Feed update, find a project, or add an event for the ecosystem.", to: "/updates", action: "Open Community Feed" },
 ];
 
@@ -53,18 +53,18 @@ export default function HowToUse({ loaderData }: Route.ComponentProps) {
 				<section className="guide-section" id="audiences">
 					<div className="guide-section-heading"><span>02</span><div><p className="eyebrow">Audience controls</p><h2>Choose who should see your work</h2></div></div>
 					<div className="guide-audience-grid">
-						<article><strong>Ecosystem-wide</strong><p>Visible to every signed-in member. This is the default for Community Feed updates, manually added events, and automatically synced events.</p></article>
-						<article><strong>Affiliation</strong><p>Visible only to members with access to the selected coalition or affiliation. Find its events, projects, and updates together in My Affiliations.</p></article>
+						<article><strong>General workspace</strong><p>Visible to every signed-in member. This is the default audience for Community Feed updates, manually added events, and automatically synced events.</p></article>
+						<article><strong>Affiliation</strong><p>Visible only to members with access to the selected coalition or affiliation. Use the workspace selector at the top of any page to see its events, projects, and updates together.</p></article>
 						<article><strong>Organization-only</strong><p>Available for projects that should stay among the direct members of one organization.</p></article>
 					</div>
-					<p className="guide-note"><Icon name="people" size={18} /><span>Choosing <strong>Ecosystem-wide</strong> clears affiliation selections. Choosing an affiliation makes the audience narrower.</span></p>
+					<p className="guide-note"><Icon name="people" size={18} /><span>The workspace selector filters what you are viewing. The audience picker on a post separately controls who can see what you share. Choosing <strong>General workspace</strong> clears affiliation selections.</span></p>
 				</section>
 
 				<section className="guide-section" id="sharing">
 					<div className="guide-section-heading"><span>03</span><div><p className="eyebrow">Participate</p><h2>Three ways to share</h2></div></div>
 					<div className="guide-card-grid">
 						<article className="panel guide-feature-card"><span className="guide-feature-icon"><Icon name="message" /></span><div><h3>Community Feed</h3><p>Use this for informal updates, questions, resources, requests, and wins. Posts do not need titles. Members can support and comment directly from the feed.</p><ul><li>Post as yourself or an organization you represent.</li><li>Use <strong>@</strong> to mention a person or organization.</li><li>Add an optional image up to 10 MB.</li></ul><Link to="/updates">Open Community Feed</Link></div></article>
-						<article className="panel guide-feature-card"><span className="guide-feature-icon"><Icon name="clipboard" /></span><div><h3>Projects</h3><p>Use projects for sustained work, initiatives, and collaboration opportunities that need more structure than a feed update.</p><ul><li>Add a title, description, topic tags, and optional image.</li><li>Save a draft or publish when ready.</li><li>Share ecosystem-wide, with affiliations, or only within an organization.</li></ul><Link to="/projects">Browse projects</Link></div></article>
+						<article className="panel guide-feature-card"><span className="guide-feature-icon"><Icon name="clipboard" /></span><div><h3>Projects</h3><p>Use projects for sustained work, initiatives, and collaboration opportunities that need more structure than a feed update.</p><ul><li>Add a title, description, topic tags, and optional image.</li><li>Save a draft or publish when ready.</li><li>Share with General workspace, affiliations, or only within an organization.</li></ul><Link to="/projects">Browse projects</Link></div></article>
 						<article className="panel guide-feature-card"><span className="guide-feature-icon"><Icon name="calendar" /></span><div><h3>Events</h3><p>Add events manually or place an events-page URL on your organization profile for automatic syncing.</p><ul><li>Include dates, location, registration, and source links.</li><li>Events go through moderation before publication.</li><li>Use an affiliation only when the event is intended for that group.</li></ul><Link to="/events">View events</Link></div></article>
 					</div>
 					<div className="guide-tags-note"><div><strong># Topic tags</strong><p>Help people find related posts such as #mutual-aid or #policy.</p></div><div><strong>@ Mentions</strong><p>Link a person or organization inline. Mentioned people receive a notification.</p></div></div>
@@ -80,8 +80,8 @@ export default function HowToUse({ loaderData }: Route.ComponentProps) {
 				<section className="guide-section" id="affiliations">
 					<div className="guide-section-heading"><span>05</span><div><p className="eyebrow">Affiliations</p><h2>Work within coalition spaces</h2></div></div>
 					<p>Affiliations are narrower networks or coalitions inside the broader ecosystem. Members cannot add themselves. Request affiliation access from your profile, then wait for a site administrator to approve or reject it. You may cancel a pending request at any time.</p>
-					<p>Once approved, that affiliation becomes available when you post. Open My Affiliations to see its events, projects, and community updates together. You may also receive access through an organization’s membership in that coalition.</p>
-					<div className="guide-action-row"><Link className="button button--primary" to="/affiliations">Open My Affiliations</Link><Link className="button button--secondary" to="/profile">View or request affiliations</Link></div>
+					<p>Once approved, that affiliation appears in the workspace selector at the top of the screen and in the audience picker when you post. Selecting it changes the workspace branding and filters events, projects, updates, and Overview previews to that affiliation. You may also receive access through an organization’s membership in that coalition.</p>
+					<div className="guide-action-row"><Link className="button button--primary" to="/home">Open General workspace</Link><Link className="button button--secondary" to="/profile">View or request affiliations</Link></div>
 				</section>
 
 				<section className="guide-section" id="privacy">

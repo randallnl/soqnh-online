@@ -17,7 +17,7 @@ export function AffiliationAudiencePicker({
 	};
 
 	return <div>
-		<label><input checked={selectedIds.length === 0} name="ecosystemWide" onChange={() => setSelectedIds([])} type="checkbox" value="true" />Ecosystem-wide</label>
+		<label><input checked={selectedIds.length === 0} name="ecosystemWide" onChange={() => setSelectedIds([])} type="checkbox" value="true" /><span><strong>General workspace</strong><small>Visible to every signed-in member</small></span></label>
 		{affiliations.map((affiliation) => <label key={affiliation.id}><input checked={selectedIds.includes(affiliation.id)} name="affiliationId" onChange={(event) => setSelected(affiliation.id, event.currentTarget.checked)} type="checkbox" value={affiliation.id} />{affiliation.name}</label>)}
 	</div>;
 }
