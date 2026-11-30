@@ -13,8 +13,8 @@ import { requireSameOrigin } from "~/lib/http.server";
 import { routeSectionForDatabase, sectionDefinitions } from "~/lib/content";
 import { eventPostIdSchema } from "~/lib/event-review";
 import { formatEventDateTime } from "~/lib/events";
-import { mediaUrl } from "~/lib/media";
-import { deleteContentImage } from "~/lib/media.server";
+import { imageUploadAccept, mediaUrl } from "~/lib/media";
+import { deleteContentImage, ImageUploadError, requireUploadRequestSize, uploadIdentityImage } from "~/lib/media.server";
 import { sendMentionNotificationEmails, sendSupportNotificationEmail } from "~/lib/notification-email.server";
 import { ensureSubmissionId } from "~/lib/submission.client";
 import { archivePost, deleteCommunityUpdate, getPostById, PostMutationError } from "~/models/posts.server";
@@ -28,6 +28,7 @@ import { SubmissionInProgressError } from "~/models/submissions.server";
 const optionalSubmissionId = z.preprocess((value) => typeof value === "string" && value.trim() ? value.trim() : null, z.string().uuid().nullable());
 
 const actionSchema = z.discriminatedUnion("intent", [
+	z.object({ intent: z.literal("event-cover"), postId: eventPostIdSchema, imageUrl: z.string().trim().pipe(z.union([z.literal(""), z.url({ protocol: /^https?$/ }).max(2048)])) }),
 	z.object({ intent: z.literal("archive-post"), postId: z.string().uuid() }),
 	z.object({ intent: z.literal("delete-update"), postId: z.string().uuid() }),
 	z.object({ intent: z.literal("remove-event"), postId: eventPostIdSchema }),
@@ -36,6 +37,12 @@ const actionSchema = z.discriminatedUnion("intent", [
 	z.object({ intent: z.literal("update-comment"), postId: z.string().uuid(), commentId: z.string().uuid(), body: z.string().trim().min(2).max(4000) }),
 	z.object({ intent: z.literal("archive-comment"), postId: z.string().uuid(), commentId: z.string().uuid() }),
 ]);
+
+async function canChangeCover(env: Env, userId: string, post: NonNullable<Awaited<ReturnType<typeof getPostById>>>) {
+	return post.section === "event" && post.status !== "archived" && (post.canModerateEvent || Boolean(post.organizationId && await env.DB.prepare(
+		"SELECT 1 FROM organization_memberships WHERE organization_id = ? AND user_id = ? AND role = 'contributor'",
+	).bind(post.organizationId, userId).first()));
+}
 
 export async function loader({ request, context, params }: Route.LoaderArgs) {
 	const user = await requireAuthenticatedUser(request, context.cloudflare.env);
@@ -58,6 +65,7 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
 	];
 	return {
 		post,
+		canChangeCover: await canChangeCover(context.cloudflare.env, user.id, post),
 		comments,
 		mentionableMembers,
 		mentionTargets,
@@ -78,12 +86,39 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
 export async function action({ request, context, params }: Route.ActionArgs) {
 	requireSameOrigin(request);
 	const user = await requireAuthenticatedUser(request, context.cloudflare.env);
+	try { requireUploadRequestSize(request); } catch { return { ok: false as const, error: "Choose a cover photo no larger than 10 MB." }; }
 	const formData = await request.formData();
 	const mentionUserIds = [...new Set(formData.getAll("mentionUserId").filter((value): value is string => typeof value === "string" && value.length > 0))];
 	const result = actionSchema.safeParse(Object.fromEntries(formData));
 	if (!result.success) return { ok: false as const, error: "That request is invalid." };
 	if (result.data.postId !== params.postId) return { ok: false as const, error: "That request is invalid." };
 	try {
+		if (result.data.intent === "event-cover") {
+			const post = await getPostById(context.cloudflare.env, user, params.postId);
+			if (!post) throw new Response("Not found", { status: 404 });
+			const env = context.cloudflare.env;
+			if (!await canChangeCover(env, user.id, post)) throw new Response("Forbidden", { status: 403 });
+			const key = await uploadIdentityImage(env, formData.get("coverPhoto"), "event-covers", post.id);
+			const imageUrl = key ? new URL("/" + key, env.APP_ORIGIN).href : result.data.imageUrl || null;
+			try {
+				const saved = await env.DB.prepare(
+				`UPDATE events SET image_url = ?1 WHERE post_id = ?2 AND EXISTS (
+					SELECT 1 FROM posts p WHERE p.id = ?2 AND p.section = 'event' AND p.status != 'archived'
+					AND (?3 = 1 OR EXISTS (SELECT 1 FROM organization_memberships m WHERE m.organization_id = p.organization_id
+					AND m.user_id = ?4 AND m.role IN ('org_admin', 'contributor')))`,
+				).bind(imageUrl, post.id, user.siteRole === "site_admin" ? 1 : 0, user.id).run();
+				if (!saved.meta.changes) throw new Response("Forbidden", { status: 403 });
+			} catch (error) {
+				if (key) await env.ASSETS.delete(key);
+				throw error;
+			}
+			const old = post.eventImageUrl;
+			const prefix = new URL("/event-covers/" + post.id + "-", env.APP_ORIGIN).href;
+			if (old && old !== imageUrl && old.startsWith(prefix) && /^[a-f0-9-]{36}\.(png|jpg|webp|gif)$/.test(old.slice(prefix.length))) {
+				context.cloudflare.ctx.waitUntil(env.ASSETS.delete(new URL(old).pathname.slice(1)));
+			}
+			return { ok: true as const, intent: "event-cover" as const };
+		}
 		if (result.data.intent === "delete-update") {
 			const objectKeys = await deleteCommunityUpdate(context.cloudflare.env, user, result.data.postId);
 			if (objectKeys.length > 0) context.cloudflare.ctx.waitUntil(Promise.all(objectKeys.map((key) => deleteContentImage(context.cloudflare.env, key))).then(() => undefined));
@@ -129,6 +164,7 @@ export async function action({ request, context, params }: Route.ActionArgs) {
 		throw redirect(`/posts/${result.data.postId}#conversation`);
 	} catch (error) {
 		if (error instanceof Response) throw error;
+		if (error instanceof ImageUploadError) return { ok: false as const, error: error.reason === "too-large" ? "Choose a cover photo no larger than 10 MB." : "Choose a valid JPG, PNG, WebP, or GIF image." };
 		if (error instanceof EventMutationError) return { ok: false as const, error: error.reason === "forbidden" ? "You cannot remove this event." : "That event is no longer available." };
 		if (error instanceof SubmissionInProgressError) return { ok: false as const, error: "That comment is already being posted. Please wait a moment." };
 		if (error instanceof PostMutationError) return { ok: false as const, error: error.reason === "forbidden" ? result.data.intent === "delete-update" ? "Only site administrators can delete community updates." : "You cannot archive this post." : "That post is no longer available." };
@@ -186,6 +222,15 @@ export default function PostDetail({ loaderData }: Route.ComponentProps) {
 			<div className="organization-detail-actions"><Link className="back-link" to={`/${section}`}>← {sectionDefinitions[section].title}</Link><div>{post.canModerateEvent && <Link className="button button--secondary button--compact" to="/events/moderation"><Icon name="settings" size={16} /> Moderation queue</Link>}{post.canEdit && <Link className="button button--secondary button--compact" to={`/posts/${post.id}/edit`}><Icon name="settings" size={16} /> Edit {post.section === "event" ? "event" : "post"}</Link>}{loaderData.canArchiveProject && post.status !== "archived" && <Form method="post" onSubmit={(event) => { if (!window.confirm("Archive this project? It will leave project and affiliation feeds, but its history will be retained.")) event.preventDefault(); }}><input name="intent" type="hidden" value="archive-post" /><input name="postId" type="hidden" value={post.id} /><button className="member-action-button member-action-button--suspend" disabled={navigation.state === "submitting"} type="submit">Archive project</button></Form>}{loaderData.canRemoveEvent && post.status !== "archived" && <Form method="post" onSubmit={(event) => { if (!window.confirm("Remove this event? It will leave the event feed and moderation queue.")) event.preventDefault(); }}><input name="intent" type="hidden" value="remove-event" /><input name="postId" type="hidden" value={post.id} /><button className="member-action-button member-action-button--suspend" disabled={navigation.state === "submitting"} type="submit">Remove event</button></Form>}{loaderData.canDeleteUpdate && <Form method="post" onSubmit={(event) => { if (!window.confirm("Permanently delete this community update and all of its comments? This cannot be undone.")) event.preventDefault(); }}><input name="intent" type="hidden" value="delete-update" /><input name="postId" type="hidden" value={post.id} /><button className="member-action-button member-action-button--delete" disabled={navigation.state === "submitting"} type="submit">Delete update</button></Form>}</div></div>
 			{post.section === "event" && post.eventModerationStatus !== "approved" && <div className={`event-review-banner event-review-banner--${post.eventModerationStatus}`}><strong>{post.eventModerationStatus === "rejected" ? "Changes requested" : "Pending approval"}</strong><span>{post.eventModerationStatus === "rejected" ? post.eventRejectionReason || "Edit the event and resubmit it for review." : "This event is visible only to its author and moderators until approved."}</span></div>}
 			<article className="panel post-detail-card">
+				{loaderData.canChangeCover && <details><summary>Edit event cover photo</summary><Form key={post.eventImageUrl} method="post" encType="multipart/form-data">
+					<input type="hidden" name="intent" value="event-cover" /><input type="hidden" name="postId" value={post.id} />
+					<label>Upload cover photo <input type="file" name="coverPhoto" accept={imageUploadAccept} /></label>
+					<p>Choose a JPG, PNG, WebP, or GIF up to 10 MB. An uploaded photo takes priority over the link below.</p>
+					<label>Or use an image URL <input type="url" name="imageUrl" maxLength={2048} defaultValue={post.eventImageUrl ?? ""} placeholder="https://…" /></label>
+					<p>To remove the current cover, clear the URL and save without choosing a file.</p>
+					<button className="button button--secondary" disabled={navigation.state !== "idle"}>Save cover</button>
+				</Form></details>}
+				{actionData?.ok && actionData.intent === "event-cover" && <p role="status">Event cover updated.</p>}
 				{post.eventImageUrl && <img alt="" className="event-detail-image" referrerPolicy="no-referrer" src={post.eventImageUrl} />}
 				<header><div className="content-card-meta"><IdentityAvatar name={post.authorName || "Member"} objectKey={post.authorAvatarObjectKey} /><div>{loaderData.visibleMemberIds.includes(post.authorUserId) ? <Link className="identity-name-link" to={`/members/${post.authorUserId}`}><strong>{post.authorName || "Member"}</strong></Link> : <strong>{post.authorName || "Member"}</strong>}<p>{post.organizationName ? <Link to={`/organizations/${post.organizationSlug}`}>{post.organizationName}</Link> : "General workspace"} · {formatDate(post.createdAt)}</p></div></div>{post.section !== "update" && <div className="post-detail-pills"><span className={`status-pill status-pill--${post.status}`}>{post.status}</span><span className="visibility-pill">{post.visibility === "organization" ? "Organization only" : "Shared network"}</span></div>}</header>
 				{post.section !== "update" && <h1>{post.title}</h1>}

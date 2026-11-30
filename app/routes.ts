@@ -23,6 +23,7 @@ export default [
 	route("logout", "routes/logout.ts"),
 	route("workspace-context", "routes/workspace-context.ts"),
 	route("media/*", "routes/media.ts"),
+	route("event-covers/:filename", "routes/event-cover.ts"),
 	layout("routes/dashboard-layout.tsx", [
 		route("home", "routes/home.tsx"),
 		route("search", "routes/search.tsx"),

@@ -220,13 +220,15 @@ async function updateImportedEvent(
 		env.DB.prepare(
 			`UPDATE events SET starts_at = ?1, ends_at = ?2, location_name = ?3,
 			 registration_url = ?4, source_url = ?5, external_url = ?6,
-			 external_id = ?7, scraped_at = ?8, image_url = ?9,
+			 external_id = ?7, scraped_at = ?8,
+			 image_url = CASE WHEN instr(image_url, ?11) = 1 THEN image_url ELSE ?9 END,
 			 moderation_status = 'pending', reviewed_by_user_id = NULL,
 			 reviewed_at = NULL, rejection_reason = NULL WHERE post_id = ?10`,
 		).bind(
 			input.startsAt, input.endsAt, input.record.location || null,
 			input.externalUrl, input.sourceUrl, input.externalUrl, input.externalId,
 			input.record.scraped_at || now, input.imageUrl, input.postId,
+			new URL("/event-covers/" + input.postId + "-", env.APP_ORIGIN).href,
 		),
 		env.DB.prepare("DELETE FROM post_affiliations WHERE post_id = ?1").bind(input.postId),
 	]);
@@ -342,7 +344,8 @@ export async function importScraperRecords(
 		}
 
 		if (exact?.moderationStatus === "rejected" && !options.requeueRejected && !importedEventChanged(exact, {
-			record, startsAt, endsAt, externalUrl, sourceUrl, imageUrl,
+			record, startsAt, endsAt, externalUrl, sourceUrl,
+			imageUrl: exact.imageUrl?.startsWith(new URL("/event-covers/" + exact.postId + "-", env.APP_ORIGIN).href) ? exact.imageUrl : imageUrl,
 		})) {
 			counts.duplicate += 1;
 			await recordImport(env, {
