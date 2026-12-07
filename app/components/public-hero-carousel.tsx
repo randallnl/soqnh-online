@@ -62,13 +62,11 @@ export function PublicHeroCarousel({ slides }: { slides: PublicHeroSlide[] }) {
 			{slides.map((slide, index) => <article
 				aria-hidden={index !== activeIndex}
 				aria-label={`${index + 1} of ${slides.length}: ${slide.headline}`}
-				className={`public-directory-hero public-home-hero public-home-carousel-slide${index === activeIndex ? " public-home-carousel-slide--active" : ""}`}
+				className={`public-home-carousel-slide${index === activeIndex ? " public-home-carousel-slide--active" : ""}`}
 				inert={index !== activeIndex}
 				key={slide.id}
-				style={{ backgroundImage: `linear-gradient(90deg, rgba(31, 15, 31, .86) 0%, rgba(31, 15, 31, .68) 52%, rgba(31, 15, 31, .4) 100%), url("${slide.imageUrl}")` }}
 			>
-				<span className="sr-only">Background image: {slide.imageAlt}</span>
-				<div className="public-directory-hero-copy">
+				<div className="spotlight-poster-copy">
 					{slide.eyebrow && <p className="eyebrow">{slide.eyebrow}</p>}
 					<h1>{slide.headline}</h1>
 					<p>{slide.message}</p>
@@ -77,7 +75,10 @@ export function PublicHeroCarousel({ slides }: { slides: PublicHeroSlide[] }) {
 						<SlideLink label={slide.secondaryButtonLabel} secondary url={slide.secondaryButtonUrl} />
 					</div>}
 				</div>
-				{slide.photoCredit && <p className="public-directory-photo-credit">{slide.photoCredit}</p>}
+				<figure className="spotlight-poster-photo">
+					<div><img src={slide.imageUrl} alt={slide.imageAlt} fetchPriority={index === 0 ? "high" : "auto"} /></div>
+					{slide.photoCredit && <figcaption>{slide.photoCredit}</figcaption>}
+				</figure>
 			</article>)}
 		</div>
 		{slides.length > 1 && <div className="public-home-carousel-controls">
