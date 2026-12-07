@@ -7,6 +7,8 @@ import { slugifyAffiliationName } from "~/lib/affiliations";
 import { reviewAffiliationRequestSchema } from "~/lib/affiliation-requests";
 import { requireSiteAdmin } from "~/lib/auth.server";
 import { requireSameOrigin } from "~/lib/http.server";
+import { imageUploadAccept, mediaUrl } from "~/lib/media";
+import { ImageUploadError, requireUploadRequestSize, uploadIdentityImage } from "~/lib/media.server";
 import {
 	addOrganizationAffiliation,
 	addUserAffiliation,
@@ -26,6 +28,7 @@ const affiliationFields = z.object({
 });
 const actionSchema = z.discriminatedUnion("intent", [
 	affiliationFields.extend({ intent: z.literal("create") }),
+	z.object({ intent: z.enum(["save-logo", "remove-logo"]), affiliationId: identifier }),
 	affiliationFields.extend({ intent: z.literal("update"), affiliationId: identifier }),
 	z.object({ intent: z.literal("add-organization"), affiliationId: identifier, organizationId: identifier }),
 	z.object({ intent: z.literal("remove-organization"), affiliationId: identifier, organizationId: identifier }),
@@ -49,6 +52,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export async function action({ request, context }: Route.ActionArgs) {
 	requireSameOrigin(request);
 	const admin = await requireSiteAdmin(request, context.cloudflare.env);
+	try { requireUploadRequestSize(request); } catch { return { ok: false as const, error: "Choose a logo no larger than 10 MB." }; }
 	const raw = Object.fromEntries(await request.formData());
 	if ((raw.intent === "create" || raw.intent === "update") && !raw.slug && typeof raw.name === "string") {
 		raw.slug = slugifyAffiliationName(raw.name);
@@ -75,6 +79,24 @@ export async function action({ request, context }: Route.ActionArgs) {
 
 	try {
 		switch (result.data.intent) {
+			case "save-logo":
+			case "remove-logo": {
+				const env = context.cloudflare.env;
+				const id = result.data.affiliationId;
+				const row = await env.DB.prepare("SELECT logo_object_key AS oldKey FROM affiliations WHERE id = ?").bind(id).first<{ oldKey: string | null }>();
+				if (!row) throw new AffiliationMutationError("not-found");
+				const key = result.data.intent === "save-logo" ? await uploadIdentityImage(env, raw.logo ?? null, "affiliation-logos", id) : null;
+				if (!key && result.data.intent === "save-logo") return { ok: false as const, error: "Choose a logo to upload." };
+				try {
+					const saved = await env.DB.prepare("UPDATE affiliations SET logo_object_key = ? WHERE id = ? AND logo_object_key IS ?").bind(key, id, row.oldKey).run();
+					if (!saved.meta.changes) throw new Error("Affiliation logo changed concurrently");
+				} catch (error) {
+					if (key) await env.ASSETS.delete(key);
+					throw error;
+				}
+				if (row.oldKey?.startsWith("affiliation-logos/")) context.cloudflare.ctx.waitUntil(env.ASSETS.delete(row.oldKey));
+				return { ok: true as const, message: key ? "Affiliation logo saved." : "Affiliation logo removed." };
+			}
 			case "create":
 				await createAffiliation(context.cloudflare.env, admin, result.data);
 				return { ok: true as const, message: "Affiliation created." };
@@ -95,6 +117,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 				return { ok: true as const, message: "Direct member affiliation removed." };
 		}
 	} catch (error) {
+		if (error instanceof ImageUploadError) return { ok: false as const, error: error.reason === "too-large" ? "Choose a logo no larger than 10 MB." : "Choose a valid PNG, JPG, WebP, or GIF." };
 		if (error instanceof AffiliationMutationError) {
 			const messages = {
 				"not-found": "That affiliation is no longer available.",
@@ -149,6 +172,13 @@ export default function AdminAffiliations({ loaderData }: Route.ComponentProps) 
 						<details className="panel organization-admin-card" key={affiliation.id}>
 							<summary><span className="organization-monogram"><Icon name="people" size={20} /></span><div><strong>{affiliation.name}</strong><p>{affiliation.organizationCount} organizations · {affiliation.effectiveMemberCount} effective members</p></div><span className="status-pill status-pill--active">active</span><Icon name="chevron-right" size={18} /></summary>
 							<div className="affiliation-admin-body">
+								<Form className="affiliation-edit-form" method="post" encType="multipart/form-data" key={affiliation.logoObjectKey ?? "no-logo"}>
+									<input type="hidden" name="affiliationId" value={affiliation.id} />
+									{affiliation.logoObjectKey && <img alt="Current affiliation logo" className="workspace-affiliation-logo" src={mediaUrl(affiliation.logoObjectKey) ?? undefined} />}
+									<label>Workspace logo<input name="logo" type="file" accept={imageUploadAccept} required /><span className="field-help">PNG, JPG, WebP, or GIF, up to 10 MB.</span></label>
+									<button className="button button--secondary" name="intent" value="save-logo" disabled={submitting}>Save logo</button>
+									{affiliation.logoObjectKey && <button className="button button--secondary" name="intent" value="remove-logo" formNoValidate disabled={submitting}>Remove logo</button>}
+								</Form>
 								<Form className="affiliation-edit-form" method="post">
 									<input name="intent" type="hidden" value="update" /><input name="affiliationId" type="hidden" value={affiliation.id} />
 									<label>Name<input defaultValue={affiliation.name} name="name" required /></label>

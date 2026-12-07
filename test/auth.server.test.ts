@@ -71,6 +71,7 @@ import {
 	getPublishedOrganizationBySlug,
 	getPublishedOrganizationMediaKey,
 	listPublishedCalendarEvents,
+	listPublishedRegions,
 	listPublishedUpcomingCalendarEvents,
 	listPublishedOrganizationUpcomingEvents,
 	listPublishedOrganizations,
@@ -1919,7 +1920,7 @@ describe("NH Connect public directory participation", () => {
 		await env.DB.batch([
 			env.DB.prepare(
 				`UPDATE organizations
-				 SET directory_status = 'published', summary = 'Public summary',
+				 SET directory_status = 'published', region = ' Seacoast ', summary = 'Public summary',
 				     description = 'Public description', website_url = 'https://example.org',
 				     contact_email = 'hello@example.org', logo_object_key = 'org-logos/public.png',
 				     profile_photo_object_key = 'org-photos/public.jpg',
@@ -1928,7 +1929,7 @@ describe("NH Connect public directory participation", () => {
 				     directory_review_note = 'Internal review note'
 				 WHERE id = 'org-one'`,
 			),
-			env.DB.prepare("UPDATE organizations SET directory_status = 'pending' WHERE id = 'org-two'"),
+			env.DB.prepare("UPDATE organizations SET directory_status = 'pending', region = 'White Mountains' WHERE id = 'org-two'"),
 			env.DB.prepare(
 				`INSERT INTO posts
 				 (id, organization_id, author_user_id, section, title, body, visibility, status, created_at, updated_at)
@@ -1974,6 +1975,9 @@ describe("NH Connect public directory participation", () => {
 		expect(upcomingEvents[0]).not.toHaveProperty("postId");
 		expect(upcomingEvents.map((event) => event.title)).not.toContain("Coalition planning");
 		const calendarEvents = await listPublishedCalendarEvents(env, "2030-06-01", "2030-07-01");
+		expect(await listPublishedRegions(env)).toEqual(["Seacoast"]);
+		expect(await listPublishedCalendarEvents(env, "2030-06-01", "2030-07-01", "Seacoast")).toEqual(calendarEvents);
+		expect(await listPublishedCalendarEvents(env, "2030-06-01", "2030-07-01", "White Mountains")).toEqual([]);
 		expect(calendarEvents).toEqual([
 			expect.objectContaining({
 				title: "Community open house",
@@ -2076,6 +2080,11 @@ describe("content feeds and post permissions", () => {
 		const event = await createPost(env, activeUser, { organizationId: null, section: "event", title: "Coalition event", body: "Come together for this coalition event.", visibility: "members", status: "published", tags: [], affiliationIds: ["aff-shared"], event: { startsAt: "2099-10-15T18:00", endsAt: null, locationName: null, locationUrl: null, registrationUrl: null, sourceUrl: null, imageUrl: null } });
 
 		expect((await listMemberAffiliations(env, activeUser)).map((affiliation) => affiliation.id)).toEqual(["aff-shared"]);
+		const logo = "affiliation-logos/coalition.png";
+		await env.DB.prepare("UPDATE affiliations SET logo_object_key = ? WHERE id = 'aff-shared'").bind(logo).run();
+		expect((await listMemberAffiliations(env, secondMember))[0].logoObjectKey).toBe(logo);
+		for (const viewer of [activeUser, secondMember, siteAdmin]) expect(await canReadIdentityObject(env, viewer, logo)).toBe(true);
+		expect(await canReadIdentityObject(env, thirdMember, logo)).toBe(false);
 		expect((await listMemberAffiliations(env, secondMember)).map((affiliation) => affiliation.id)).toEqual(["aff-shared"]);
 		expect(await listMemberAffiliations(env, thirdMember)).toEqual([]);
 		const beforeApproval = await listAffiliationFeedPosts(env, secondMember, "aff-shared", 1);
@@ -2087,6 +2096,7 @@ describe("content feeds and post permissions", () => {
 		await removeUserAffiliation(env, siteAdmin, { affiliationId: "aff-shared", userId: activeUser.id });
 		await removeOrganizationAffiliation(env, siteAdmin, { affiliationId: "aff-shared", organizationId: "org-one" });
 		expect(await listMemberAffiliations(env, secondMember)).toEqual([]);
+		expect(await canReadIdentityObject(env, secondMember, logo)).toBe(false);
 		expect((await listAffiliationFeedPosts(env, secondMember, "aff-shared", 1)).posts).toEqual([]);
 	});
 
@@ -2576,7 +2586,11 @@ describe("event moderation", () => {
 			organizationId: "org-one", section: "event", title: "Queer community gathering",
 			body: "An evening gathering for community connection and shared learning.",
 			visibility: "members", status: "published", tags: ["community"], affiliationIds: [], event: eventDetails,
+			eventCover: new File([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], "cover.png", { type: "image/png" }),
 		});
+		const cover = (await getPostById(env, activeUser, event.id))?.eventImageUrl;
+		expect(cover).toContain(`${env.APP_ORIGIN}/event-covers/${event.id}-`);
+		expect(await env.ASSETS.head(new URL(cover!).pathname.slice(1))).not.toBeNull();
 		await expect(getPostById(env, activeUser, event.id)).resolves.toMatchObject({
 			status: "draft", eventModerationStatus: "pending", eventStartsAt: eventDetails.startsAt,
 		});

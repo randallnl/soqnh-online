@@ -1,6 +1,7 @@
 import type { AuthenticatedUser } from "../lib/auth.server";
 
 export type AffiliationRecord = {
+	logoObjectKey: string | null;
 	id: string;
 	name: string;
 	slug: string;
@@ -86,7 +87,7 @@ export async function getAffiliationAdministrationData(env: Env) {
 				   JOIN organizations AS o ON o.id = om.organization_id AND o.status != 'archived'
 				   JOIN organization_affiliations AS oa ON oa.organization_id = om.organization_id
 				 )
-				 SELECT a.id, a.name, a.slug, a.created_at AS createdAt,
+				 SELECT a.id, a.name, a.slug, a.logo_object_key AS logoObjectKey, a.created_at AS createdAt,
 				        count(DISTINCT oa.organization_id) AS organizationCount,
 				        count(DISTINCT ua.user_id) AS directMemberCount,
 				        count(DISTINCT e.user_id) AS effectiveMemberCount

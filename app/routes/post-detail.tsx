@@ -105,7 +105,7 @@ export async function action({ request, context, params }: Route.ActionArgs) {
 				`UPDATE events SET image_url = ?1 WHERE post_id = ?2 AND EXISTS (
 					SELECT 1 FROM posts p WHERE p.id = ?2 AND p.section = 'event' AND p.status != 'archived'
 					AND (?3 = 1 OR EXISTS (SELECT 1 FROM organization_memberships m WHERE m.organization_id = p.organization_id
-					AND m.user_id = ?4 AND m.role IN ('org_admin', 'contributor')))`,
+					AND m.user_id = ?4 AND m.role IN ('org_admin', 'contributor'))))`,
 				).bind(imageUrl, post.id, user.siteRole === "site_admin" ? 1 : 0, user.id).run();
 				if (!saved.meta.changes) throw new Response("Forbidden", { status: 403 });
 			} catch (error) {

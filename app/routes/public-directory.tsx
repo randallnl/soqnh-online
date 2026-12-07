@@ -2,6 +2,7 @@ import { Form, Link } from "react-router";
 
 import type { Route } from "./+types/public-directory";
 import { Icon } from "~/components/icon";
+import { PublicRegionFilter } from "~/components/public-region-filter";
 import { directoryFilterValue, uniqueDirectoryOptions } from "~/lib/directory-filters";
 import { initials } from "~/lib/media";
 import { organizationCategoryLabel, organizationCategoryTone, parseOrganizationCategories } from "~/lib/organization-categories";
@@ -29,7 +30,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 	const query = filters.query.toLocaleLowerCase();
 	const organizations = allOrganizations.filter((organization) => {
 		if (filters.category && !parseOrganizationCategories(organization.category).includes(filters.category)) return false;
-		if (filters.region && organization.region !== filters.region) return false;
+		if (filters.region && organization.region?.trim() !== filters.region) return false;
 		if (!query) return true;
 		return [organization.name, organization.summary, organization.townCity, organization.region, ...parseOrganizationCategories(organization.category)]
 			.filter(Boolean)
@@ -61,10 +62,10 @@ export default function PublicDirectory({ loaderData }: Route.ComponentProps) {
 
 		<section className="public-directory-content">
 			<div className="public-directory-heading"><div><p className="eyebrow">Public directory</p><h2>Explore the ecosystem</h2></div><p>{loaderData.totalOrganizations} {loaderData.totalOrganizations === 1 ? "organization has" : "organizations have"} opted in</p></div>
-			<Form className="public-directory-filters" method="get" role="search">
+			<Form key={JSON.stringify(loaderData.filters)} className="public-directory-filters" method="get" role="search">
 				<label className="public-directory-search"><span>Search the directory</span><div><Icon name="search" size={18} /><input defaultValue={loaderData.filters.query} maxLength={160} name="q" placeholder="Name, service, town, or keyword" type="search" /></div></label>
 				<label><span>Category</span><select defaultValue={loaderData.filters.category} name="category"><option value="">All categories</option>{loaderData.categoryOptions.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
-				<label><span>Region</span><select defaultValue={loaderData.filters.region} name="region"><option value="">All regions</option>{loaderData.regionOptions.map((region) => <option key={region} value={region}>{region}</option>)}</select></label>
+				<PublicRegionFilter region={loaderData.filters.region} options={loaderData.regionOptions} />
 				<div className="public-directory-filter-actions"><button className="button button--primary" type="submit">Apply filters</button>{hasFilters && <Link to="/directory">Clear</Link>}</div>
 			</Form>
 			<p className="public-directory-result-count">Showing {loaderData.organizations.length} of {loaderData.totalOrganizations} listings</p>

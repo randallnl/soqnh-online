@@ -106,10 +106,10 @@ This application-level throttle is intentionally modest. A Cloudflare rate-limit
 
 - Email Sending domain: `nhsolidarityecosystem.com` (enabled when this slice was implemented)
 - Allowed sender: `no-reply@nhsolidarityecosystem.com`
-- Canonical email origin: `https://connect.queerlective.com`
+- Magic-link origin: `https://weconnectnh.org`
 - Production database contains active accounts, including an active site administrator, so deployment will not create an administrative lockout.
 
-Keep `APP_ORIGIN` in `wrangler.jsonc` set to `https://connect.queerlective.com` so magic links establish their host-only session cookie on the primary site.
+Set `MAGIC_LINK_ORIGIN` in `wrangler.jsonc` to the trusted sign-in domain. The verification route sets a host-only session cookie on that domain.
 
 ## Verification commands
 

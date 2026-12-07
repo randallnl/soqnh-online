@@ -104,6 +104,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 			tags: normalizeTags(result.data.tags),
 			affiliationIds,
 			event: eventResult?.data,
+			eventCover: result.data.section === "events" ? formData.get("coverPhoto") : null,
 			attachments: uploadedImages,
 		});
 		attachmentPersisted = !created.duplicate;

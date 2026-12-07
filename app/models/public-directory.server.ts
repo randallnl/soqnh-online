@@ -123,10 +123,17 @@ export async function listPublishedOrganizationUpcomingEvents(
 	return result.results;
 }
 
+export async function listPublishedRegions(env: Env) {
+	const rows = await env.DB.prepare(`SELECT DISTINCT trim(o.region) AS region FROM organizations o
+		WHERE ${PUBLIC_DIRECTORY_WHERE} AND trim(o.region) != '' ORDER BY region COLLATE NOCASE`).all<{ region: string }>();
+	return rows.results.map((row) => row.region);
+}
+
 export async function listPublishedCalendarEvents(
 	env: Env,
 	monthStart: string,
 	nextMonthStart: string,
+	region = "",
 ) {
 	const result = await env.DB.prepare(
 		`SELECT p.title,
@@ -150,13 +157,14 @@ export async function listPublishedCalendarEvents(
 		   AND e.moderation_status = 'approved'
 		   AND substr(e.starts_at, 1, 10) >= ?1
 		   AND substr(e.starts_at, 1, 10) < ?2
+		   AND (?3 = '' OR trim(o.region) = ?3)
 		   AND NOT EXISTS (
 		     SELECT 1 FROM post_affiliations AS pa WHERE pa.post_id = p.id
 		   )
 		 ORDER BY e.starts_at, o.name COLLATE NOCASE, p.id
 		 LIMIT 200`,
 	)
-		.bind(monthStart, nextMonthStart)
+		.bind(monthStart, nextMonthStart, region)
 		.all<PublicCalendarEvent>();
 	return result.results;
 }

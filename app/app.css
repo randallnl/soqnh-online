@@ -578,13 +578,28 @@ h3 {
 }
 
 .workspace-context-switcher {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 	min-width: 0;
 	width: min(100%, 270px);
 }
 
 .workspace-context-switcher label {
+	flex: 1;
+	min-width: 0;
 	display: grid;
 	gap: 3px;
+}
+
+.workspace-affiliation-logo {
+	width: clamp(40px, 6vw, 68px);
+	height: clamp(38px, 5vw, 50px);
+	flex: none;
+	object-fit: contain;
+	background: white;
+	border-radius: 6px;
+	padding: 3px;
 }
 
 .workspace-context-switcher label > span {

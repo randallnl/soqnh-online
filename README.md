@@ -27,7 +27,7 @@ A private collaboration hub for New Hampshire's queer community ecosystem. This 
 - Workers-runtime authentication tests against a migrated local D1 database
 - CI-ready type generation, typecheck, production build, and Wrangler dry run
 
-The production deployment target is the `soqnh-online` Worker at `https://connect.queerlective.com`. The `workers.dev` URL remains available for diagnostics, but authentication emails must use the custom domain so their host-only session cookies apply to the primary site.
+The production deployment target is the `soqnh-online` Worker. Sign-in emails target `https://weconnectnh.org` so the host-only session cookie is set on that domain. Make sure the domain serves this Worker before releasing the change.
 
 ## Local development
 
@@ -68,7 +68,7 @@ npm run deploy             # Deploy the soqnh-online production Worker (requires
 
 The health route reports configuration without sending email or listing R2 objects.
 
-`APP_ORIGIN` is the canonical origin placed in authentication emails. Update it when the production custom domain is connected; do not derive sign-in links from an untrusted request host.
+`MAGIC_LINK_ORIGIN` controls sign-in emails independently of `APP_ORIGIN`, which is still used for invitation links, notifications, and event covers. Do not derive sign-in links from a request host.
 
 ### Production data safety
 

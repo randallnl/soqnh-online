@@ -25,7 +25,7 @@ export async function sendMagicLinkEmail(
 		returnTo: string;
 	},
 ) {
-	const appOrigin = env.APP_ORIGIN.replace(/\/$/, "");
+	const appOrigin = env.MAGIC_LINK_ORIGIN;
 	const url = new URL("/auth/verify", appOrigin);
 	url.searchParams.set("token", input.token);
 	url.searchParams.set("returnTo", input.returnTo);

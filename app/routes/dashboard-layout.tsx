@@ -7,6 +7,7 @@ import { Icon, type IconName } from "~/components/icon";
 import { IdentityAvatar } from "~/components/identity-avatar";
 import { requireAuthenticatedUser } from "~/lib/auth.server";
 import { resolveWorkspaceContext } from "~/lib/workspace-context.server";
+import { mediaUrl } from "~/lib/media";
 import { listManagedOrganizations } from "~/models/organizations.server";
 import { countUnreadNotifications } from "~/models/notifications.server";
 import { listMemberAffiliations } from "~/models/posts.server";
@@ -116,6 +117,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
 	const searchInputRef = useRef<HTMLInputElement>(null);
 	const { user } = loaderData;
 	const workspace = loaderData.workspace;
+	const workspaceLogo = mediaUrl(loaderData.affiliations.find((item) => item.id === workspace.affiliationId)?.logoObjectKey);
 	const managedNavigation: NavigationItem[] = loaderData.managedOrganizations.map((organization) => ({
 		label: organization.name,
 		to: `/organizations/${organization.slug}/manage`,
@@ -262,6 +264,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
 						</button>
 						<p className="mobile-page-title">{currentPage}</p>
 						<Form action="/workspace-context" className="workspace-context-switcher" method="post">
+							{workspaceLogo && <img className="workspace-affiliation-logo" src={workspaceLogo} alt="" />}
 							<input name="returnTo" type="hidden" value={`${location.pathname}${location.search}`} />
 							<label htmlFor="workspace-context-select"><span>Current workspace</span>
 								<select aria-label="Current workspace" id="workspace-context-select" name="workspace" onChange={(event) => event.currentTarget.form?.requestSubmit()} value={workspace.kind === "affiliation" ? workspace.affiliationId : "general"}>

@@ -597,6 +597,7 @@ export const authTokens = sqliteTable(
 );
 
 export const affiliations = sqliteTable("affiliations", {
+	logoObjectKey: text("logo_object_key"),
 	id: text("id").primaryKey(),
 	name: text("name").notNull().unique(),
 	slug: text("slug").notNull().unique(),

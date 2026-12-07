@@ -176,6 +176,13 @@ export async function updateOwnProfile(
 }
 
 export async function canReadIdentityObject(env: Env, viewer: AuthenticatedUser, objectKey: string) {
+	if (objectKey.startsWith("affiliation-logos/")) {
+		return Boolean(await env.DB.prepare(
+			`WITH ${effectiveAffiliations}
+			 SELECT 1 FROM affiliations a WHERE a.logo_object_key = ?1 AND
+			 (?2 = 1 OR EXISTS (SELECT 1 FROM effective_affiliations e WHERE e.affiliation_id = a.id AND e.user_id = ?3))`,
+		).bind(objectKey, viewer.siteRole === "site_admin" ? 1 : 0, viewer.id).first());
+	}
 	if (objectKey.startsWith("profile-photos/")) {
 		return (await env.DB.prepare(
 			`WITH ${effectiveAffiliations}

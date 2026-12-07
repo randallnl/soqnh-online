@@ -6,6 +6,7 @@ import type {
 	PostVisibility,
 } from "../lib/content";
 import type { ContentImageAttachment } from "../lib/media";
+import { uploadIdentityImage } from "../lib/media.server";
 import { claimSubmission, completeSubmissionStatement, releaseSubmission } from "./submissions.server";
 
 const PAGE_SIZE = 10;
@@ -169,7 +170,7 @@ export async function listAvailablePostAffiliations(env: Env, actor: Authenticat
 
 export async function listMemberAffiliations(env: Env, actor: AuthenticatedUser) {
 	const result = await env.DB.prepare(
-		`SELECT a.id, a.name, a.slug
+		`SELECT a.id, a.name, a.slug, a.logo_object_key AS logoObjectKey
 		 FROM affiliations AS a
 		 WHERE EXISTS (SELECT 1 FROM user_affiliations AS ua WHERE ua.affiliation_id = a.id AND ua.user_id = ?1)
 		    OR EXISTS (
@@ -179,7 +180,7 @@ export async function listMemberAffiliations(env: Env, actor: AuthenticatedUser)
 		      WHERE om.user_id = ?1 AND oa.affiliation_id = a.id
 		    )
 		 ORDER BY a.name COLLATE NOCASE`,
-	).bind(actor.id).all<PostAffiliationOption>();
+	).bind(actor.id).all<PostAffiliationOption & { logoObjectKey: string | null }>();
 	return result.results;
 }
 
@@ -679,6 +680,7 @@ export async function createPost(
 		tags: string[];
 		affiliationIds?: string[];
 		event?: EventDetailsInput;
+		eventCover?: FormDataEntryValue | null;
 		projectTaskEmail?: string | null;
 		attachment?: ContentImageAttachment | null;
 		attachments?: ContentImageAttachment[];
@@ -699,7 +701,11 @@ export async function createPost(
 	const now = new Date().toISOString();
 	const status = input.section === "event" ? "draft" : input.status;
 	const completion = completeSubmissionStatement(env, actor, input.submissionId, "post", id);
+	let coverKey: string | null = null;
 	try {
+		if (input.section === "event" && input.eventCover) {
+			coverKey = await uploadIdentityImage(env, input.eventCover, "event-covers", id);
+		}
 		await env.DB.batch([
 		env.DB.prepare(
 			`INSERT INTO posts
@@ -711,7 +717,7 @@ export async function createPost(
 			 (post_id, starts_at, ends_at, location_name, location_url, registration_url, source_url, image_url,
 			  moderation_status, reviewed_by_user_id, reviewed_at, rejection_reason)
 			 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 'pending', NULL, NULL, NULL)`,
-		).bind(id, input.event.startsAt, input.event.endsAt, input.event.locationName, input.event.locationUrl, input.event.registrationUrl, input.event.sourceUrl, input.event.imageUrl)] : []),
+		).bind(id, input.event.startsAt, input.event.endsAt, input.event.locationName, input.event.locationUrl, input.event.registrationUrl, input.event.sourceUrl, coverKey ? new URL("/" + coverKey, env.APP_ORIGIN).href : input.event.imageUrl)] : []),
 		...(input.section === "project" ? [env.DB.prepare(
 			"INSERT INTO projects (post_id, task_email) VALUES (?1, ?2)",
 		).bind(id, input.projectTaskEmail ?? null)] : []),
@@ -738,6 +744,7 @@ export async function createPost(
 		]);
 	} catch (error) {
 		if (submission.claimed) await releaseSubmission(env, actor, input.submissionId, "post").catch(() => undefined);
+		if (coverKey) await env.ASSETS.delete(coverKey).catch(() => console.error("Event cover cleanup failed", coverKey));
 		throw error;
 	}
 	return { id, duplicate: false as const };

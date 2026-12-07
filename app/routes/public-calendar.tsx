@@ -1,9 +1,11 @@
-import { Link } from "react-router";
+import { Form, Link } from "react-router";
 
 import type { Route } from "./+types/public-calendar";
 import { Icon } from "~/components/icon";
 import { initials } from "~/lib/media";
-import { listPublishedCalendarEvents } from "~/models/public-directory.server";
+import { listPublishedCalendarEvents, listPublishedRegions } from "~/models/public-directory.server";
+import { PublicRegionFilter } from "~/components/public-region-filter";
+import { directoryFilterValue } from "~/lib/directory-filters";
 
 function monthValue(date = new Date()) {
 	const parts = new Intl.DateTimeFormat("en-CA", {
@@ -77,19 +79,25 @@ export function headers() {
 }
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-	const selectedMonth = parseMonth(new URL(request.url).searchParams.get("month"));
+	const params = new URL(request.url).searchParams;
+	const selectedMonth = parseMonth(params.get("month"));
+	const region = directoryFilterValue(params.get("region"));
 	const nextMonth = shiftMonth(selectedMonth, 1);
-	const events = await listPublishedCalendarEvents(
+	const [events, regions] = await Promise.all([listPublishedCalendarEvents(
 		context.cloudflare.env,
 		`${selectedMonth}-01`,
 		`${nextMonth}-01`,
-	);
-	return { selectedMonth, events };
+		region,
+	), listPublishedRegions(context.cloudflare.env)]);
+	return { selectedMonth, events, region, regions };
 }
 
 export default function PublicCalendar({ loaderData }: Route.ComponentProps) {
 	const [year, month] = loaderData.selectedMonth.split("-").map(Number);
 	const monthDate = new Date(Date.UTC(year, month - 1, 1));
+	const monthUrl = (offset: number) => "/calendar?" + new URLSearchParams({
+		month: shiftMonth(loaderData.selectedMonth, offset), ...(loaderData.region ? { region: loaderData.region } : {}),
+	});
 	const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(monthDate);
 
 	return <div className="public-calendar-page">
@@ -99,10 +107,17 @@ export default function PublicCalendar({ loaderData }: Route.ComponentProps) {
 		</section>
 
 		<section aria-labelledby="calendar-month-heading" className="public-calendar-panel">
+			<Form className="public-directory-filters" method="get">
+				<input name="month" type="hidden" value={loaderData.selectedMonth} />
+				<PublicRegionFilter label="Host organization region" region={loaderData.region} options={loaderData.regions} />
+				<div className="public-directory-filter-actions"><button className="button button--primary" type="submit">Apply filter</button>
+					{loaderData.region && <Link to={`/calendar?month=${loaderData.selectedMonth}`}>Clear region</Link>}
+				</div>
+			</Form>
 			<header className="public-calendar-toolbar">
-				<Link aria-label="Previous month" className="public-calendar-arrow" to={`/calendar?month=${shiftMonth(loaderData.selectedMonth, -1)}`}>←</Link>
+				<Link aria-label="Previous month" className="public-calendar-arrow" to={monthUrl(-1)}>←</Link>
 				<div><p>{loaderData.events.length} {loaderData.events.length === 1 ? "event" : "events"}</p><h2 id="calendar-month-heading">{monthLabel}</h2></div>
-				<Link aria-label="Next month" className="public-calendar-arrow" to={`/calendar?month=${shiftMonth(loaderData.selectedMonth, 1)}`}>→</Link>
+				<Link aria-label="Next month" className="public-calendar-arrow" to={monthUrl(1)}>→</Link>
 			</header>
 
 			{loaderData.events.length > 0 && <div className="public-calendar-feed">{loaderData.events.map((event) => {
@@ -123,7 +138,7 @@ export default function PublicCalendar({ loaderData }: Route.ComponentProps) {
 					</div>
 				</article>;
 			})}</div>}
-			{loaderData.events.length === 0 && <div className="public-calendar-empty"><Icon name="calendar" size={27} /><strong>No public events this month</strong><p>Try the next month, or check back as participating organizations add events.</p></div>}
+			{loaderData.events.length === 0 && <div className="public-calendar-empty"><Icon name="calendar" size={27} /><strong>{loaderData.region ? "No public events from hosts in this region this month" : "No public events this month"}</strong><p>Try another month or region.</p></div>}
 		</section>
 	</div>;
 }

@@ -17,7 +17,7 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
 	const headers = new Headers();
 	object.writeHttpMetadata(headers);
 	headers.set("ETag", object.httpEtag);
-	headers.set("Cache-Control", "private, max-age=3600");
+	headers.set("Cache-Control", key.startsWith("affiliation-logos/") ? "private, no-store" : "private, max-age=3600");
 	headers.set("X-Content-Type-Options", "nosniff");
 	return new Response(object.body, { headers });
 }

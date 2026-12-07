@@ -32,7 +32,7 @@ function matchesSignature(bytes: Uint8Array, type: keyof typeof extensions) {
 export async function uploadIdentityImage(
 	env: Env,
 	file: FormDataEntryValue | null,
-	kind: "profile-photos" | "org-logos" | "org-photos" | "spotlight-images" | "event-covers",
+	kind: "profile-photos" | "org-logos" | "org-photos" | "spotlight-images" | "event-covers" | "affiliation-logos",
 	ownerId: string,
 ) {
 	if (!(file instanceof File) || file.size === 0) return null;
