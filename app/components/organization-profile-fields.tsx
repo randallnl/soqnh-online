@@ -4,18 +4,7 @@ import type { OrganizationRecord } from "~/models/organizations.server";
 import { organizationCategoryOptions, organizationCategoryTone, parseOrganizationCategories } from "~/lib/organization-categories";
 import { isOrganizationLeadershipStatus, organizationLeadershipOptions, parseOrganizationLeadership } from "~/lib/organization-leadership";
 
-const regionOptions = [
-	"Great North Woods",
-	"White Mountains",
-	"Lakes Region",
-	"Dartmouth-Lake Sunapee Region",
-	"Monadnock Region",
-	"Merrimack Valley",
-	"Seacoast",
-	"North Country",
-	"Statewide",
-	"National",
-] as const;
+import { regionOptions } from "~/lib/regions";
 
 const socialPlatformOptions = [
 	"Instagram",

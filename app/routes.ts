@@ -13,6 +13,7 @@ export default [
 		index("routes/public-home.tsx"),
 		route("directory", "routes/public-directory.tsx"),
 		route("calendar", "routes/public-calendar.tsx"),
+		route("regions/:region", "routes/public-region.tsx"),
 		route("directory/:slug", "routes/public-organization-detail.tsx"),
 	]),
 	route("login", "routes/login.tsx"),

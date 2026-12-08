@@ -6373,6 +6373,15 @@ h3 {
 .public-primary-nav > .public-nav-active { color: var(--plum-800); }
 .public-primary-nav > .public-nav-active::after { position: absolute; right: 0; bottom: 4px; left: 0; height: 3px; border-radius: 99px; background: var(--plum-700); content: ""; }
 .public-menu-button { display: none; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--ink-200); border-radius: 10px; color: var(--ink-900); background: #fff; cursor: pointer; }
+.public-region-menu { position: relative; }
+.public-region-menu summary { cursor: pointer; font-size: .8rem; font-weight: 800; text-transform: uppercase; padding: 12px 0; }
+.public-region-menu > div { position: absolute; z-index: 10; min-width: 15rem; padding: 8px; border: 1px solid var(--ink-200); background: white; box-shadow: var(--shadow-md); }
+.public-region-menu a { display: block; padding: 8px; color: var(--poster-ink); }
+.public-region-menu a:is(:hover, :focus-visible, [aria-current="page"]) { background: var(--poster-lime); }
+.public-region-page section { padding: 24px 0; border-bottom: 1px solid var(--ink-200); }
+.public-region-page section :is(ul,p) { margin: 12px 0; }
+.public-region-page li { margin: 8px 0 8px 20px; }
+@media (max-width: 900px) { .public-region-menu > div { position: static; min-width: 0; } }
 
 .public-site {
 	--poster-blue: #3742dd;
