@@ -197,38 +197,41 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 							</div>
 							<Link to="/updates">See Community Feed</Link>
 						</div>
-						{dashboard.recentPosts.length === 0 ? (
+						{dashboard.pulse.length === 0 ? (
 							<div className="empty-state empty-state--compact dashboard-empty-state">
 								<Icon name="message" size={25} />
 								<strong>No published activity yet</strong>
-								<p>New posts visible to you will appear here.</p>
+								<p>Posts, comments, and support reactions shared in this workspace will appear here.</p>
 							</div>
 						) : (
 							<div className="feed-list">
-								{dashboard.recentPosts.map((post) => {
+								{dashboard.pulse.map((post) => {
 									const routeSection = routeSectionForDatabase(post.section);
 									const section = sectionDefinitions[routeSection];
 									const thumbnailUrl = mediaUrl(post.thumbnailObjectKey) ?? post.thumbnailUrl;
+									const to = `/posts/${post.id}${post.kind === "comment" ? "#comment-" + post.itemId : ""}`;
+									const actor = post.actorName || "A member";
+									const label = post.kind === "comment" ? `${actor} commented on` : post.kind === "support" ? `${actor} supported` : `New ${post.section === "update" ? "community update" : post.section}`;
 									return (
-										<article className="feed-item" key={post.id}>
+										<article className="feed-item" key={`${post.kind}:${post.itemId}`}>
 											<span className={`feed-icon feed-icon--${feedColors[post.section]}`}>
-												<Icon name={section.icon} size={20} />
+												<Icon name={post.kind === "support" ? "heart" : post.kind === "comment" ? "message" : section.icon} size={20} />
 											</span>
 											<div>
-												<p className="feed-type">{section.title}</p>
-												<h3><Link to={`/posts/${post.id}`}>{post.title}</Link></h3>
-												<p>{excerpt(post.body)}</p>
+												<p className="feed-type">{label}</p>
+												<h3><Link to={to}>{post.title}</Link></h3>
+												{post.preview && <p>{excerpt(post.preview)}</p>}
 												<div className="dashboard-attribution">
 													{post.organizationName && post.organizationSlug && <Link aria-label={`View ${post.organizationName}`} className="dashboard-organization-logo" to={`/organizations/${post.organizationSlug}`}><OrganizationIdentity logoObjectKey={post.organizationLogoObjectKey} name={post.organizationName} /></Link>}
-											<small>{post.organizationName || "General workspace"} · {formatPostDate(post.createdAt)} · {post.commentCount} {post.commentCount === 1 ? "comment" : "comments"}</small>
+											<small>{post.organizationName || (post.kind === "post" ? actor : section.title)} · {formatRelativeTime(post.createdAt, loaderData.generatedAt)}</small>
 												</div>
 											</div>
 											{thumbnailUrl && (
-												<Link aria-label={`Open ${post.title}`} className="feed-thumbnail" to={`/posts/${post.id}`}>
+												<Link aria-label={`Open ${post.title}`} className="feed-thumbnail" to={to}>
 													<img alt="" loading="lazy" referrerPolicy={post.thumbnailObjectKey ? undefined : "no-referrer"} src={thumbnailUrl} />
 												</Link>
 											)}
-											<Link aria-label={`Open ${post.title}`} className="icon-button subtle-button" to={`/posts/${post.id}`}>
+											<Link aria-label={`Open ${post.title}`} className="icon-button subtle-button" to={to}>
 												<Icon name="chevron-right" size={18} />
 											</Link>
 										</article>
@@ -305,7 +308,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
 					<section className="panel compact-panel">
 						<div className="panel-heading">
-							<h2>Recent activity</h2>
+							<h2>Responses to you</h2>
 							<Link to="/notifications">See all</Link>
 						</div>
 						{dashboard.recentActivity.length === 0 ? (

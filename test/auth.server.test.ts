@@ -2754,10 +2754,10 @@ describe("dashboard data", () => {
 		});
 
 		const memberDashboard = await getDashboardData(env, activeUser);
-		expect(memberDashboard.recentPosts.map((post) => post.id)).toEqual(
+		expect(memberDashboard.pulse.map((post) => post.id)).toEqual(
 			expect.arrayContaining([networkPost.id, privatePost.id]),
 		);
-		expect(memberDashboard.recentPosts.find((post) => post.id === networkPost.id)).toMatchObject({
+		expect(memberDashboard.pulse.find((post) => post.id === networkPost.id)).toMatchObject({
 			thumbnailObjectKey: "content-images/dashboard-image.jpg",
 			thumbnailUrl: null,
 		});
@@ -2775,10 +2775,10 @@ describe("dashboard data", () => {
 		]));
 
 		const unrelatedDashboard = await getDashboardData(env, thirdMember);
-		expect(unrelatedDashboard.recentPosts.map((post) => post.id)).toContain(
+		expect(unrelatedDashboard.pulse.map((post) => post.id)).toContain(
 			networkPost.id,
 		);
-		expect(unrelatedDashboard.recentPosts.map((post) => post.id)).not.toContain(
+		expect(unrelatedDashboard.pulse.map((post) => post.id)).not.toContain(
 			privatePost.id,
 		);
 	});
@@ -2812,8 +2812,12 @@ describe("dashboard data", () => {
 			expect.objectContaining({ id: "profile", count: null }),
 			expect.objectContaining({ id: "requests", count: 1, to: "/profile" }),
 		]));
-		expect((await getDashboardData(env, activeUser, { workspaceAffiliationId: "aff-shared" })).recentPosts.map((post) => post.id)).toEqual([affiliatedPost.id]);
-		expect((await getDashboardData(env, activeUser, { workspaceAffiliationId: null })).recentPosts).toEqual([]);
+		await createComment(env, siteAdmin, { postId: affiliatedPost.id, body: "See you there!", parentCommentId: null });
+		await togglePostSupport(env, activeUser, affiliatedPost.id);
+		const scoped = await getDashboardData(env, activeUser, { workspaceAffiliationId: "aff-shared" });
+		expect(scoped.pulse.map(item => item.kind).sort()).toEqual(["comment", "post", "support"]);
+		expect(scoped.pulse.every(item => item.id === affiliatedPost.id)).toBe(true);
+		expect((await getDashboardData(env, activeUser, { workspaceAffiliationId: null })).pulse).toEqual([]);
 	});
 
 	it("scopes moderation counts and lists only approved future events", async () => {
@@ -2875,7 +2879,7 @@ describe("dashboard data", () => {
 				thumbnailUrl: "https://example.org/community-gathering.jpg",
 			}),
 		]);
-		expect(dashboard.recentPosts.find((post) => post.id === event.id)).toMatchObject({
+		expect(dashboard.pulse.find((post) => post.id === event.id)).toMatchObject({
 			organizationName: "Community Center",
 			organizationSlug: "community-center",
 			organizationLogoObjectKey: "organization-logos/community-center.png",

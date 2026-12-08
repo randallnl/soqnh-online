@@ -61,7 +61,12 @@ export type DashboardAffiliationActivity = DashboardPost & {
 
 export type DashboardData = {
 	counts: DashboardCounts;
-	recentPosts: DashboardPost[];
+	pulse: (Omit<DashboardPost, "body" | "commentCount"> & {
+		kind: "post" | "comment" | "support";
+		itemId: string;
+		actorName: string | null;
+		preview: string | null;
+	})[];
 	affiliationActivity: DashboardAffiliationActivity[];
 	upcomingEvents: DashboardEvent[];
 	recentActivity: DashboardActivity[];
@@ -144,7 +149,7 @@ export async function getDashboardData(
 	const dashboardWorkspaceFilter = workspacePostFilter(workspaceAffiliationId, 3);
 	const eventWorkspaceFilter = workspacePostFilter(workspaceAffiliationId, 4);
 	const workspaceBindings = workspaceBinding(workspaceAffiliationId);
-	const [counts, attention, unreadNotifications, recentPosts, affiliationActivity, upcomingEvents, recentActivity] = await Promise.all([
+	const [counts, attention, unreadNotifications, pulse, affiliationActivity, upcomingEvents, recentActivity] = await Promise.all([
 		env.DB.prepare(
 			`WITH ${viewerAffiliations}
 			 SELECT
@@ -203,31 +208,35 @@ export async function getDashboardData(
 		).bind(viewer.id, isSiteAdmin).first<DashboardAttentionCounts>(),
 		countUnreadNotifications(env, viewer),
 		env.DB.prepare(
-			`WITH ${viewerAffiliations}
-			 SELECT p.id, p.section, p.title, p.body,
-			        o.name AS organizationName,
-			        o.slug AS organizationSlug,
-			        o.logo_object_key AS organizationLogoObjectKey,
-			        (SELECT attachment.object_key
-			         FROM attachments AS attachment
-			         WHERE attachment.post_id = p.id
-			         ORDER BY attachment.created_at ASC, attachment.id ASC
-			         LIMIT 1) AS thumbnailObjectKey,
-			        CASE WHEN p.section = 'event' THEN e.image_url ELSE NULL END AS thumbnailUrl,
-			        p.created_at AS createdAt,
-			        (SELECT count(*) FROM comments
-			         WHERE post_id = p.id AND status = 'published') AS commentCount
-			 FROM posts AS p
-			 LEFT JOIN organizations AS o ON o.id = p.organization_id
-			 LEFT JOIN events AS e ON e.post_id = p.id
-			 WHERE p.status = 'published'
-			   AND (p.section != 'event' OR e.moderation_status = 'approved')
+			`WITH ${viewerAffiliations}, visible AS (
+			 SELECT p.id, p.author_user_id, COALESCE(e.reviewed_at, p.created_at) AS postedAt
+			 FROM posts p LEFT JOIN events e ON e.post_id = p.id
+			 LEFT JOIN organizations o ON o.id = p.organization_id
+			 WHERE p.status = 'published' AND (p.section != 'event' OR e.moderation_status = 'approved')
 			   AND ${visiblePostPredicate}${dashboardWorkspaceFilter}
-			 ORDER BY p.created_at DESC, p.id DESC
-			 LIMIT 3`,
+			 ), activity(postId, kind, itemId, actorId, createdAt, commentBody) AS (
+			   SELECT id, 'post', id, author_user_id, postedAt, NULL FROM visible
+			   UNION ALL
+			   SELECT v.id, 'comment', c.id, c.author_user_id, c.created_at, c.body
+			   FROM visible v JOIN comments c ON c.post_id = v.id WHERE c.status = 'published'
+			   UNION ALL
+			   SELECT v.id, 'support', v.id || ':' || r.user_id, r.user_id, r.created_at, NULL
+			   FROM visible v JOIN post_reactions r ON r.post_id = v.id WHERE r.reaction = 'support'
+			 ), latest AS (
+			   SELECT * FROM activity ORDER BY julianday(createdAt) DESC, kind, itemId LIMIT 12
+			 )
+			 SELECT p.id, p.section, p.title, a.kind, a.itemId, a.createdAt, u.name AS actorName,
+			        substr(CASE a.kind WHEN 'post' THEN p.body ELSE a.commentBody END, 1, 180) AS preview,
+			        o.name AS organizationName, o.slug AS organizationSlug, o.logo_object_key AS organizationLogoObjectKey,
+			        (SELECT object_key FROM attachments WHERE post_id = p.id AND comment_id IS NULL ORDER BY created_at, id LIMIT 1) AS thumbnailObjectKey,
+			        e.image_url AS thumbnailUrl
+			 FROM latest a JOIN posts p ON p.id = a.postId
+			 LEFT JOIN users u ON u.id = a.actorId LEFT JOIN organizations o ON o.id = p.organization_id
+			 LEFT JOIN events e ON e.post_id = p.id
+			 ORDER BY julianday(a.createdAt) DESC, a.kind, a.itemId`,
 		)
 			.bind(viewer.id, isSiteAdmin, ...workspaceBindings)
-			.all<DashboardPost>(),
+			.all<DashboardData["pulse"][number]>(),
 		env.DB.prepare(
 			`WITH ${viewerAffiliations}
 			 SELECT p.id, p.section, p.title, p.body,
@@ -337,7 +346,7 @@ export async function getDashboardData(
 			pendingEvents: 0,
 			upcomingEvents: 0,
 		},
-		recentPosts: recentPosts.results,
+		pulse: pulse.results,
 		affiliationActivity: affiliationActivity.results,
 		upcomingEvents: upcomingEvents.results,
 		recentActivity: recentActivity.results,
