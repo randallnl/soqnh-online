@@ -48,10 +48,10 @@ export default function PublicLayout() {
 			</div>
 		</div>
 		<header className={`public-header${menuOpen ? " public-header--open" : ""}`}>
-			<a aria-label="Queerlective home" className="public-brand" href="https://queerlective.com/">
-				<img alt="" src="/brand/queerlective-round.png" />
-				<span><strong>Queerlective</strong><small>NH Connect directory</small></span>
-			</a>
+			<Link aria-label="NH Connect home" className="public-brand" onClick={() => setMenuOpen(false)} to="/">
+				<img alt="" src="/brand/nh-connect.svg" />
+				<span><strong>NH Connect</strong><small>By Queerlective</small></span>
+			</Link>
 			<button aria-expanded={menuOpen} aria-label={menuOpen ? "Close public navigation" : "Open public navigation"} className="public-menu-button" onClick={() => setMenuOpen((open) => !open)} type="button">
 				<Icon name={menuOpen ? "x" : "menu"} size={22} />
 			</button>

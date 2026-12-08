@@ -156,7 +156,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
 	if (!loaderData.profileComplete) {
 		return <div className="onboarding-frame">
 			<header className="onboarding-header">
-				<span className="brand-lockup brand-lockup--dark"><img alt="" className="brand-logo" src="/brand/queerlective-round.png" /><span><strong>NH Connect</strong><small>Community Network</small></span></span>
+				<span className="brand-lockup brand-lockup--dark"><img alt="" className="brand-logo" src="/brand/nh-connect.svg" /><span><strong>NH Connect</strong><small>Community Network</small></span></span>
 				<Form action="/logout" method="post"><button className="button button--secondary button--compact" type="submit">Sign out</button></Form>
 			</header>
 			<main className="onboarding-main" id="main-content"><Outlet /></main>
@@ -179,7 +179,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
 			<aside className={`sidebar${menuOpen ? " sidebar--open" : ""}`}>
 				<div className="sidebar-header">
 					<Link className="brand-lockup" to="/home" onClick={() => setMenuOpen(false)}>
-						<img alt="" className="brand-logo" src="/brand/queerlective-round.png" />
+						<img alt="" className="brand-logo" src="/brand/nh-connect.svg" />
 						<span>
 							<strong>NH Connect</strong>
 							<small>{workspace.kind === "general" ? "General workspace" : workspace.name}</small>

@@ -29,6 +29,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				<link rel="icon" href="/favicon.ico" sizes="any" />
 				<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
 				<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
+				<link rel="icon" href="/brand/nh-connect.svg" sizes="any" type="image/svg+xml" />
 				<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 				<link rel="preconnect" href="https://fonts.googleapis.com" />
 				<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -72,7 +73,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 		<main className="error-page">
 			<div className="error-card">
 				<a className="brand-lockup brand-lockup--dark" href="/">
-					<img alt="" className="brand-logo" src="/brand/queerlective-round.png" />
+					<img alt="" className="brand-logo" src="/brand/nh-connect.svg" />
 					<span>NH Connect</span>
 				</a>
 				<p className="eyebrow">{isRouteErrorResponse(error) ? error.status : "Error"}</p>

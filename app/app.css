@@ -348,7 +348,6 @@ h3 {
 	width: 44px;
 	height: 44px;
 	flex: 0 0 auto;
-	border-radius: 50%;
 	object-fit: contain;
 }
 
@@ -6362,7 +6361,7 @@ h3 {
 .public-brand img {
 	width: 62px;
 	height: 62px;
-	border-radius: 50%;
+	object-fit: contain;
 }
 
 .public-brand span { display: grid; gap: 1px; }

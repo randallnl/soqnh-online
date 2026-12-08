@@ -143,7 +143,7 @@ export default function Login() {
 			<section className="auth-story">
 				<div className="auth-story-inner">
 					<Link className="brand-lockup" to="/">
-						<img alt="" className="brand-logo" src="/brand/queerlective-round.png" />
+						<img alt="" className="brand-logo" src="/brand/nh-connect.svg" />
 						<span><strong>NH Connect</strong><small>Community Network</small></span>
 					</Link>
 					<div className="auth-quote">
