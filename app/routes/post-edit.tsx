@@ -7,7 +7,7 @@ import { requireAuthenticatedUser } from "~/lib/auth.server";
 import { communityUpdateTitle, normalizeTags, postStatuses, postVisibilities, routeSectionForDatabase } from "~/lib/content";
 import { requireSameOrigin } from "~/lib/http.server";
 import { parseEventDetails } from "~/lib/events";
-import { deleteContentImage, ImageUploadError, requireUploadRequestSize, uploadContentImage } from "~/lib/media.server";
+import { deleteContentImage, ImageUploadError, requireUploadRequestSize, uploadContentImage, uploadIdentityImage } from "~/lib/media.server";
 import { sendMentionNotificationEmails } from "~/lib/notification-email.server";
 import type { ContentImageAttachment } from "~/lib/media";
 import { getPostById, listAvailablePostAffiliations, listPostOrganizations, PostMutationError, updatePost } from "~/models/posts.server";
@@ -63,17 +63,29 @@ export async function action({ request, context }: Route.ActionArgs) {
 	const result = formSchema.safeParse(Object.fromEntries(formData));
 	if (!result.success) return { ok: false as const, error: result.error.issues[0]?.message ?? "Check the post details" };
 	let uploadedImage: ContentImageAttachment | null = null;
+	let coverKey: string | null = null;
 	let attachmentPersisted = false;
 	try {
 		const existing = await getPostById(context.cloudflare.env, user, result.data.postId);
 		if (!existing) throw new PostMutationError("not-found");
+		if (!existing.canEdit) throw new PostMutationError("forbidden");
 		const affiliationIds = formData.get("ecosystemWide") === "true" ? [] : requestedAffiliationIds;
 		if (existing.section !== "update" && result.data.body.length < 10) return { ok: false as const, error: "Add a little more detail" };
 		const eventResult = existing.section === "event" ? parseEventDetails(formData) : null;
 		if (eventResult && !eventResult.success) return { ok: false as const, error: eventResult.error.issues[0]?.message ?? "Check the event details" };
+		if (eventResult?.success) {
+			coverKey = await uploadIdentityImage(context.cloudflare.env, formData.get("coverPhoto"), "event-covers", existing.id);
+			if (coverKey) eventResult.data.imageUrl = new URL("/" + coverKey, context.cloudflare.env.APP_ORIGIN).href;
+		}
 		if (existing.section === "project" || existing.section === "update") uploadedImage = await uploadContentImage(context.cloudflare.env, formData.get("image"), user.id);
 		await updatePost(context.cloudflare.env, user, { ...result.data, title: existing.section === "update" ? communityUpdateTitle(result.data.body) : result.data.title, tags: normalizeTags(result.data.tags), affiliationIds, event: eventResult?.data, attachment: uploadedImage });
 		attachmentPersisted = true;
+		if (eventResult?.success && existing.eventImageUrl && existing.eventImageUrl !== eventResult.data.imageUrl) {
+			const prefix = new URL("/event-covers/" + existing.id + "-", context.cloudflare.env.APP_ORIGIN).href;
+			if (existing.eventImageUrl.startsWith(prefix) && /^[a-f0-9-]{36}\.(png|jpg|webp|gif)$/.test(existing.eventImageUrl.slice(prefix.length))) {
+				context.cloudflare.ctx.waitUntil(context.cloudflare.env.ASSETS.delete(new URL(existing.eventImageUrl).pathname.slice(1)));
+			}
+		}
 		if (existing.section === "update") {
 			const mentions = await syncPostMentions(context.cloudflare.env, user, result.data.postId, mentionUserIds, existing.status !== "published" && result.data.status === "published");
 			context.cloudflare.ctx.waitUntil(sendMentionNotificationEmails(context.cloudflare.env, {
@@ -85,6 +97,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 		}
 		throw redirect(`/posts/${result.data.postId}`);
 	} catch (error) {
+		if (coverKey && !attachmentPersisted) await context.cloudflare.env.ASSETS.delete(coverKey).catch(() => console.error("Event cover cleanup failed", coverKey));
 		if (error instanceof Response) throw error;
 		if (uploadedImage && !attachmentPersisted) await deleteContentImage(context.cloudflare.env, uploadedImage.objectKey).catch((cleanupError) => console.error(JSON.stringify({ message: "orphaned post image cleanup failed", objectKey: uploadedImage?.objectKey, error: cleanupError instanceof Error ? cleanupError.message : String(cleanupError) })));
 		if (error instanceof ImageUploadError) return { ok: false as const, error: error.reason === "too-large" ? "Upload an image smaller than 10 MB." : error.reason === "unsupported" ? "Upload a PNG, JPG, WebP, or GIF image." : "The uploaded file does not appear to be a valid image." };

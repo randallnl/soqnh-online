@@ -81,7 +81,7 @@ export default function PublicHome({ loaderData }: Route.ComponentProps) {
 			id: "default",
 			eyebrow: "NH Connect by Queerlective",
 			headline: "Find community. Share space. Stay connected.",
-			message: "Discover affirming organizations, businesses, resources, and gatherings across New Hampshire—all in one community-maintained place.",
+			message: "Discover affirming organizations, businesses, resources, and gatherings across New Hampshire.",
 			imageAlt: "Queerlective community members carrying a parade quilt through Manchester",
 			imageUrl: "/images/manchester-parade-quilt-hero.jpg",
 			photoCredit: "Photo by Steven Hamilton",
