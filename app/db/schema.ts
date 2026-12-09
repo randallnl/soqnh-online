@@ -379,6 +379,7 @@ export const events = sqliteTable(
 		externalId: text("external_id"),
 		scrapedAt: text("scraped_at"),
 		imageUrl: text("image_url"),
+		homepageBoosted: integer("homepage_boosted", { mode: "boolean" }).notNull().default(false),
 		moderationStatus: text("moderation_status", {
 			enum: ["pending", "approved", "rejected"],
 		})

@@ -28,6 +28,7 @@ import { SubmissionInProgressError } from "~/models/submissions.server";
 const optionalSubmissionId = z.preprocess((value) => typeof value === "string" && value.trim() ? value.trim() : null, z.string().uuid().nullable());
 
 const actionSchema = z.discriminatedUnion("intent", [
+	z.object({ intent: z.literal("event-boost"), postId: eventPostIdSchema, boosted: z.enum(["0", "1"]) }),
 	z.object({ intent: z.literal("event-cover"), postId: eventPostIdSchema, imageUrl: z.string().trim().pipe(z.union([z.literal(""), z.url({ protocol: /^https?$/ }).max(2048)])) }),
 	z.object({ intent: z.literal("archive-post"), postId: z.string().uuid() }),
 	z.object({ intent: z.literal("delete-update"), postId: z.string().uuid() }),
@@ -65,6 +66,9 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
 	];
 	return {
 		post,
+		homepageBoosted: user.siteRole === "site_admin" && post.section === "event" && post.status !== "archived"
+			? await context.cloudflare.env.DB.prepare("SELECT homepage_boosted FROM events WHERE post_id = ?").bind(post.id).first<number>("homepage_boosted")
+			: null,
 		canChangeCover: await canChangeCover(context.cloudflare.env, user.id, post),
 		comments,
 		mentionableMembers,
@@ -93,6 +97,14 @@ export async function action({ request, context, params }: Route.ActionArgs) {
 	if (!result.success) return { ok: false as const, error: "That request is invalid." };
 	if (result.data.postId !== params.postId) return { ok: false as const, error: "That request is invalid." };
 	try {
+		if (result.data.intent === "event-boost") {
+			if (user.siteRole !== "site_admin") throw new Response("Forbidden", { status: 403 });
+			const saved = await context.cloudflare.env.DB.prepare(
+				"UPDATE events SET homepage_boosted = ? WHERE post_id = ? AND post_id IN (SELECT id FROM posts WHERE id = ? AND section = 'event' AND status != 'archived')",
+			).bind(Number(result.data.boosted), params.postId, params.postId).run();
+			if (!saved.meta.changes) return { ok: false as const, error: "That event is no longer available." };
+			return { ok: true as const, intent: "event-boost" as const };
+		}
 		if (result.data.intent === "event-cover") {
 			const post = await getPostById(context.cloudflare.env, user, params.postId);
 			if (!post) throw new Response("Not found", { status: 404 });
@@ -222,6 +234,15 @@ export default function PostDetail({ loaderData }: Route.ComponentProps) {
 			<div className="organization-detail-actions"><Link className="back-link" to={`/${section}`}>← {sectionDefinitions[section].title}</Link><div>{post.canModerateEvent && <Link className="button button--secondary button--compact" to="/events/moderation"><Icon name="settings" size={16} /> Moderation queue</Link>}{post.canEdit && <Link className="button button--secondary button--compact" to={`/posts/${post.id}/edit`}><Icon name="settings" size={16} /> Edit {post.section === "event" ? "event" : "post"}</Link>}{loaderData.canArchiveProject && post.status !== "archived" && <Form method="post" onSubmit={(event) => { if (!window.confirm("Archive this project? It will leave project and affiliation feeds, but its history will be retained.")) event.preventDefault(); }}><input name="intent" type="hidden" value="archive-post" /><input name="postId" type="hidden" value={post.id} /><button className="member-action-button member-action-button--suspend" disabled={navigation.state === "submitting"} type="submit">Archive project</button></Form>}{loaderData.canRemoveEvent && post.status !== "archived" && <Form method="post" onSubmit={(event) => { if (!window.confirm("Remove this event? It will leave the event feed and moderation queue.")) event.preventDefault(); }}><input name="intent" type="hidden" value="remove-event" /><input name="postId" type="hidden" value={post.id} /><button className="member-action-button member-action-button--suspend" disabled={navigation.state === "submitting"} type="submit">Remove event</button></Form>}{loaderData.canDeleteUpdate && <Form method="post" onSubmit={(event) => { if (!window.confirm("Permanently delete this community update and all of its comments? This cannot be undone.")) event.preventDefault(); }}><input name="intent" type="hidden" value="delete-update" /><input name="postId" type="hidden" value={post.id} /><button className="member-action-button member-action-button--delete" disabled={navigation.state === "submitting"} type="submit">Delete update</button></Form>}</div></div>
 			{post.section === "event" && post.eventModerationStatus !== "approved" && <div className={`event-review-banner event-review-banner--${post.eventModerationStatus}`}><strong>{post.eventModerationStatus === "rejected" ? "Changes requested" : "Pending approval"}</strong><span>{post.eventModerationStatus === "rejected" ? post.eventRejectionReason || "Edit the event and resubmit it for review." : "This event is visible only to its author and moderators until approved."}</span></div>}
 			<article className="panel post-detail-card">
+				{loaderData.homepageBoosted !== null && <Form method="post" preventScrollReset>
+					<input type="hidden" name="intent" value="event-boost" />
+					<input type="hidden" name="postId" value={post.id} />
+					<input type="hidden" name="boosted" value={loaderData.homepageBoosted ? "0" : "1"} />
+					<button className="button button--secondary button--compact" type="submit" aria-label="Boost Event" aria-pressed={Boolean(loaderData.homepageBoosted)} disabled={navigation.state !== "idle"}>
+						Boost Event: {loaderData.homepageBoosted ? "On" : "Off"}
+					</button>
+					<p className="field-help">Give this event priority in the public homepage preview. Only events eligible for the public calendar can appear.</p>
+				</Form>}
 				{loaderData.canChangeCover && <details><summary>Edit event cover photo</summary><Form key={post.eventImageUrl} method="post" encType="multipart/form-data">
 					<input type="hidden" name="intent" value="event-cover" /><input type="hidden" name="postId" value={post.id} />
 					<label>Upload cover photo <input type="file" name="coverPhoto" accept={imageUploadAccept} /></label>

@@ -329,10 +329,12 @@ export default function Section({ loaderData }: Route.ComponentProps) {
 			) : (
 				<section className={`content-feed${sectionKey === "events" ? " content-feed--events" : ""}${sectionKey === "projects" ? " content-feed--projects" : ""}`} aria-label={`${section.title} posts`}>
 					{feed.posts.map((post) => {
+						const eventPhoto = post.eventImageUrl?.trim();
+						const eventCardImage = post.section === "event" ? eventPhoto || mediaUrl(post.organizationLogoObjectKey) : null;
 						const commentPreviews = loaderData.feedCommentPreviews.filter((comment) => comment.postId === post.id);
 						const commentMentionTargets = loaderData.commentMentionTargetsByPost[post.id] ?? [];
 						return <article className={`panel content-card${post.section === "event" ? " event-content-card" : ""}${post.section === "update" ? " update-content-card" : ""}`} id={`post-${post.id}`} key={post.id}>
-							{post.eventImageUrl && <img alt="" className="event-card-image" loading="lazy" referrerPolicy="no-referrer" src={post.eventImageUrl} />}
+							{eventCardImage && <img alt="" className={eventPhoto ? "event-card-image" : "event-card-image event-card-image--logo"} loading="lazy" referrerPolicy="no-referrer" src={eventCardImage} />}
 							{post.eventStartsAt && <div className="event-date-line"><Icon name="calendar" size={17} /><strong>{formatEventDateTime(post.eventStartsAt)}</strong>{post.eventEndsAt && <span>to {formatEventDateTime(post.eventEndsAt)}</span>}{post.eventLocationName && <span>· {post.eventLocationName}</span>}</div>}
 							{post.section !== "event" && (
 								<div className="content-card-meta">

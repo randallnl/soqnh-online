@@ -3001,6 +3001,12 @@ h3 {
 	margin: -24px -24px 20px;
 }
 
+.event-card-image--logo {
+	object-fit: contain;
+	padding: 18px;
+	background: white;
+}
+
 .event-date-line {
 	display: flex;
 	align-items: center;

@@ -1988,10 +1988,16 @@ describe("NH Connect public directory participation", () => {
 		]);
 		expect(calendarEvents[0]).not.toHaveProperty("body");
 		expect(calendarEvents[0]).not.toHaveProperty("postId");
+		await env.DB.prepare("UPDATE events SET homepage_boosted = 1 WHERE post_id != 'public-event'").run();
 		const landingEvents = await listPublishedUpcomingCalendarEvents(env, "2030-01-01");
 		expect(landingEvents.map((event) => event.title)).toEqual(["Community open house"]);
 		expect(landingEvents[0]).not.toHaveProperty("body");
 		expect(landingEvents[0]).not.toHaveProperty("postId");
+		await env.DB.prepare("UPDATE events SET moderation_status = 'approved' WHERE post_id = 'pending-event'").run();
+		expect((await listPublishedUpcomingCalendarEvents(env, "2030-01-01")).map(event => event.title)).toEqual(["Unreviewed gathering", "Community open house"]);
+		expect((await listPublishedCalendarEvents(env, "2030-06-01", "2030-07-01")).map(event => event.title)).toEqual(["Community open house", "Unreviewed gathering"]);
+		await env.DB.prepare("UPDATE events SET homepage_boosted = 0 WHERE post_id = 'pending-event'").run();
+		expect((await listPublishedUpcomingCalendarEvents(env, "2030-01-01")).map(event => event.title)).toEqual(["Community open house", "Unreviewed gathering"]);
 
 		await env.DB.prepare("UPDATE organizations SET directory_status = 'opted_out' WHERE id = 'org-one'").run();
 		expect(await getPublishedOrganizationBySlug(env, "community-center")).toBeNull();

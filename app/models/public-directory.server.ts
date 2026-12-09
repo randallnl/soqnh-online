@@ -197,7 +197,7 @@ export async function listPublishedUpcomingCalendarEvents(
 		   AND NOT EXISTS (
 		     SELECT 1 FROM post_affiliations AS pa WHERE pa.post_id = p.id
 		   )
-		 ORDER BY e.starts_at, o.name COLLATE NOCASE, p.id
+		 ORDER BY e.homepage_boosted DESC, e.starts_at, o.name COLLATE NOCASE, p.id
 		 LIMIT 4`,
 	)
 		.bind(today)
