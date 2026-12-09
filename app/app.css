@@ -2969,8 +2969,31 @@ h3 {
 }
 
 .event-content-card {
+	position: relative;
+	isolation: isolate;
 	overflow: hidden;
 }
+
+.event-content-card .content-card-link h2 a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+}
+
+.event-content-card :is(.event-host-meta, .content-tag-row, footer, .content-card-link p) a {
+	position: relative;
+	z-index: 2;
+}
+
+.event-content-card:has(.content-card-link h2 a:focus-visible) {
+	outline: 3px solid var(--green-700);
+	outline-offset: 2px;
+}
+
+.content-feed--events .event-host-meta { margin-top: auto; }
+.content-feed--events .event-host-meta + footer { margin-top: 12px; }
+.event-content-card > :has(+ .event-host-meta) { margin-bottom: 16px; }
 
 .event-content-card > .event-card-image {
 	width: calc(100% + 48px);
@@ -6378,9 +6401,11 @@ h3 {
 .public-region-menu > div { position: absolute; z-index: 10; min-width: 15rem; padding: 8px; border: 1px solid var(--ink-200); background: white; box-shadow: var(--shadow-md); }
 .public-region-menu a { display: block; padding: 8px; color: var(--poster-ink); }
 .public-region-menu a:is(:hover, :focus-visible, [aria-current="page"]) { background: var(--poster-lime); }
-.public-region-page section { padding: 24px 0; border-bottom: 1px solid var(--ink-200); }
-.public-region-page section :is(ul,p) { margin: 12px 0; }
-.public-region-page li { margin: 8px 0 8px 20px; }
+.public-region-page .public-home-section > header { border-top: 3px solid var(--poster-ink); padding-top: 18px; }
+.public-region-page .public-home-section > header .eyebrow { color: var(--poster-blue); }
+.public-region-page .public-home-section > header h2 { color: var(--poster-ink); font-family: var(--poster-display); text-transform: uppercase; }
+.public-region-page .public-home-section > header > a { color: var(--poster-blue); }
+.public-region-page .region-empty { margin-top: 20px; padding: 18px; border-inline-start: 5px solid var(--poster-lime); background: white; color: var(--poster-ink); }
 @media (max-width: 900px) { .public-region-menu > div { position: static; min-width: 0; } }
 
 .public-site {

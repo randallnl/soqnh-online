@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { PublicEventPreview, PublicOrganizationPreview } from "~/components/public-preview-grids";
 import type { Route } from "./+types/public-region";
 import { dashboardRegions, regionPath } from "~/lib/regions";
 import { listPublishedCalendarEvents, listPublishedOrganizations } from "~/models/public-directory.server";
@@ -23,14 +24,16 @@ export function meta({ data }: Route.MetaArgs) {
 export default function PublicRegion({ loaderData: { region, organizations, events } }: Route.ComponentProps) {
 	const query = "?region=" + encodeURIComponent(region);
 	return <div className="public-calendar-page public-region-page">
-		<header className="public-calendar-heading"><div><p className="eyebrow">Region dashboard</p><h1>{region}</h1><p>Explore local organizations and upcoming events from hosts in this region.</p></div></header>
-		<section><h2>Organizations</h2>
-			{organizations.length ? <ul>{organizations.map((org) => <li key={org.slug}><Link to={"/directory/" + encodeURIComponent(org.slug)}>{org.name}</Link>{org.townCity && <> · {org.townCity}</>}</li>)}</ul> : <p>No public directory listings in this region yet.</p>}
-			<Link to={"/directory" + query}>Browse the regional directory →</Link>
+		<header className="public-calendar-heading"><div><p className="eyebrow">NH Connect / Regional guide</p><h1>{region}</h1><p>Meet the organizations working here and find your next community gathering.</p></div></header>
+		<section className="public-home-section" aria-labelledby="regional-organizations">
+			<header><div><p className="eyebrow">Local directory</p><h2 id="regional-organizations">Meet your neighbors</h2></div>
+				<Link to={"/directory" + query}>Browse the regional directory →</Link></header>
+			{organizations.length ? <PublicOrganizationPreview organizations={organizations} /> : <p className="region-empty">No public directory listings in this region yet.</p>}
 		</section>
-		<section><h2>Events in the next 30 days</h2>
-			{events.length ? <ul>{events.map((event, index) => <li key={index}><strong>{event.title}</strong> · {event.startsAt.slice(0, 10)} · {event.organizationName}</li>)}</ul> : <p>No public events from regional hosts in the next 30 days.</p>}
-			<Link to={"/calendar" + query}>Open the regional calendar →</Link>
+		<section className="public-home-section" aria-labelledby="regional-events">
+			<header><div><p className="eyebrow">Community Calendar</p><h2 id="regional-events">The next 30 days</h2></div>
+				<Link to={"/calendar" + query}>Explore the regional calendar →</Link></header>
+			{events.length ? <PublicEventPreview events={events} /> : <p className="region-empty">No public events from regional hosts in the next 30 days.</p>}
 		</section>
 	</div>;
 }

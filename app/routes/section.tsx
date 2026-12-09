@@ -334,22 +334,7 @@ export default function Section({ loaderData }: Route.ComponentProps) {
 						return <article className={`panel content-card${post.section === "event" ? " event-content-card" : ""}${post.section === "update" ? " update-content-card" : ""}`} id={`post-${post.id}`} key={post.id}>
 							{post.eventImageUrl && <img alt="" className="event-card-image" loading="lazy" referrerPolicy="no-referrer" src={post.eventImageUrl} />}
 							{post.eventStartsAt && <div className="event-date-line"><Icon name="calendar" size={17} /><strong>{formatEventDateTime(post.eventStartsAt)}</strong>{post.eventEndsAt && <span>to {formatEventDateTime(post.eventEndsAt)}</span>}{post.eventLocationName && <span>· {post.eventLocationName}</span>}</div>}
-							{post.section === "event" ? (
-								<div className="event-host-meta">
-									{post.organizationName && post.organizationSlug ? (
-										<Link aria-label={`View ${post.organizationName}`} className="event-host-logo-link" to={`/organizations/${post.organizationSlug}`}>
-											<OrganizationIdentity logoObjectKey={post.organizationLogoObjectKey} name={post.organizationName} />
-										</Link>
-									) : (
-										<span className="event-host-placeholder"><Icon name="building" size={21} /></span>
-									)}
-									<div className="event-host-copy">
-										<p>Host organization</p>
-										<strong>{post.organizationName && post.organizationSlug ? <Link to={`/organizations/${post.organizationSlug}`}>{post.organizationName}</Link> : "Not specified"}</strong>
-										<small>{post.authorUserId === "system:event-scraper" ? "Automatically synced" : `Added by ${post.authorName || "Member"}`} · {formatDate(post.createdAt)}</small>
-									</div>
-								</div>
-							) : (
+							{post.section !== "event" && (
 								<div className="content-card-meta">
 									<IdentityAvatar name={post.authorName || "Member"} objectKey={post.authorAvatarObjectKey} />
 									<div>{loaderData.visibleMemberIds.includes(post.authorUserId) ? <Link className="identity-name-link" to={`/members/${post.authorUserId}`}><strong>{post.authorName || "Member"}</strong></Link> : <strong>{post.authorName || "Member"}</strong>}<p>{post.organizationName ? <Link to={`/organizations/${post.organizationSlug}`}>{post.organizationName}</Link> : "General workspace"} · {formatDate(post.createdAt)}</p></div>
@@ -365,6 +350,22 @@ export default function Section({ loaderData }: Route.ComponentProps) {
 								{commentPreviews.length > 0 && <div className="update-comment-preview-list">{commentPreviews.map((comment) => <article className="update-comment-preview-item" id={`comment-${comment.id}`} key={comment.id}><IdentityAvatar name={comment.authorName || "Member"} objectKey={comment.authorAvatarObjectKey} /><div><p><strong>{comment.authorName || "Member"}</strong><time dateTime={comment.createdAt}>{formatCommentDate(comment.createdAt)}</time></p><MentionText targets={loaderData.mentionTargets} text={comment.body} />{comment.imageAttachments.map((image) => <img alt={image.filename} className="comment-image" key={image.id} loading="lazy" src={mediaUrl(image.objectKey) ?? undefined} />)}</div></article>)}</div>}
 								<FeedCommentForm postId={post.id} targets={commentMentionTargets} />
 							</section>}
+							{post.section === "event" && (
+								<div className="event-host-meta">
+									{post.organizationName && post.organizationSlug ? (
+										<Link aria-label={`View ${post.organizationName}`} className="event-host-logo-link" to={`/organizations/${post.organizationSlug}`}>
+											<OrganizationIdentity logoObjectKey={post.organizationLogoObjectKey} name={post.organizationName} />
+										</Link>
+									) : (
+										<span className="event-host-placeholder"><Icon name="building" size={21} /></span>
+									)}
+									<div className="event-host-copy">
+										<p>Hosted by</p>
+										<strong>{post.organizationName && post.organizationSlug ? <Link to={`/organizations/${post.organizationSlug}`}>{post.organizationName}</Link> : "Not specified"}</strong>
+										<small>{post.authorUserId === "system:event-scraper" ? "Automatically synced" : `Added by ${post.authorName || "Member"}`} · {formatDate(post.createdAt)}</small>
+									</div>
+								</div>
+							)}
 							<footer><span><Icon name="message" size={15} /> {post.commentCount} {post.commentCount === 1 ? "comment" : "comments"}</span>{post.section === "update" ? <SupportButton initialCount={post.supportCount} initialSupported={post.viewerSupported} postId={post.id} /> : <span><Icon name="heart" size={15} /> {post.supportCount} supports</span>}{post.section === "event" && <span className="visibility-pill">{post.visibility === "organization" ? "Organization only" : "Shared network"}</span>}{post.canEdit && <Link to={`/posts/${post.id}/edit`}>Edit</Link>}<Link to={`/posts/${post.id}`}>{post.section === "update" ? "View update" : "Open"} <Icon name="chevron-right" size={15} /></Link>{post.section === "project" && loaderData.canArchiveProjects && <Form method="post" onSubmit={(event) => { if (!window.confirm("Archive this project? It will leave project and affiliation feeds, but its history will be retained.")) event.preventDefault(); }}><input name="intent" type="hidden" value="archive-project" /><input name="postId" type="hidden" value={post.id} /><button className="content-card-action-button" disabled={navigation.state === "submitting" && navigation.formData?.get("postId") === post.id} type="submit">Archive</button></Form>}{post.section === "update" && loaderData.canDeleteUpdates && <Form method="post" onSubmit={(event) => { if (!window.confirm("Permanently delete this community update and all of its comments? This cannot be undone.")) event.preventDefault(); }}><input name="intent" type="hidden" value="delete-update" /><input name="postId" type="hidden" value={post.id} /><button className="update-delete-button" disabled={navigation.state === "submitting" && navigation.formData?.get("postId") === post.id} type="submit">Delete</button></Form>}</footer>
 						</article>;
 					})}

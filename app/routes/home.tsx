@@ -223,7 +223,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 												{post.preview && <p>{excerpt(post.preview)}</p>}
 												<div className="dashboard-attribution">
 													{post.organizationName && post.organizationSlug && <Link aria-label={`View ${post.organizationName}`} className="dashboard-organization-logo" to={`/organizations/${post.organizationSlug}`}><OrganizationIdentity logoObjectKey={post.organizationLogoObjectKey} name={post.organizationName} /></Link>}
-											<small>{post.organizationName || (post.kind === "post" ? actor : section.title)} · {formatRelativeTime(post.createdAt, loaderData.generatedAt)}</small>
+													<small>
+														{post.kind === "post"
+															? <>Posted by {post.actorName || "a member"}{post.organizationName && <> for {post.organizationName}</>}</>
+															: post.organizationName || section.title}
+														{" · "}{formatRelativeTime(post.createdAt, loaderData.generatedAt)}
+													</small>
 												</div>
 											</div>
 											{thumbnailUrl && (
