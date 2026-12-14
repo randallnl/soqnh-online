@@ -6407,6 +6407,54 @@ h3 {
 .public-region-menu > div { position: absolute; z-index: 10; min-width: 15rem; padding: 8px; border: 1px solid var(--ink-200); background: white; box-shadow: var(--shadow-md); }
 .public-region-menu a { display: block; padding: 8px; color: var(--poster-ink); }
 .public-region-menu a:is(:hover, :focus-visible, [aria-current="page"]) { background: var(--poster-lime); }
+.region-hero {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	border-bottom: 7px solid var(--poster-lime);
+	background: var(--poster-blue);
+}
+.region-hero-art {
+	grid-area: 1 / 1;
+	aspect-ratio: 2 / 1;
+	width: 100%;
+	background: center / cover no-repeat;
+}
+.region-hero[data-art="tugboats"] .region-hero-art {
+	aspect-ratio: 2.45 / 1;
+	background-position: center 22%;
+}
+.region-hero[data-art="tracks"] .region-hero-art { background-size: 104% auto; }
+.region-hero-copy {
+	grid-area: 1 / 1;
+	place-self: start;
+	width: min(44%, 460px);
+	margin: 3%;
+	padding: clamp(20px, 2.5vw, 32px);
+	color: white;
+	background: var(--poster-blue);
+	box-shadow: 6px 6px 0 var(--poster-lime);
+}
+.region-hero:is([data-art="state-house"], [data-art="ski-lift"]) .region-hero-copy { justify-self: end; }
+.region-hero[data-art="kayaks"] .region-hero-copy { justify-self: center; width: 51%; }
+.region-hero-copy .eyebrow { color: white; }
+.region-hero-copy h1 {
+	margin: 12px 0;
+	color: var(--poster-lime);
+	font: 900 clamp(2rem, 4.2vw, 3.75rem)/1 var(--poster-display);
+	letter-spacing: -.035em;
+	text-transform: uppercase;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+.region-hero-copy > p:last-child { line-height: 1.5; }
+@media (max-width: 800px) {
+	.region-hero .region-hero-copy, .region-hero[data-art] .region-hero-copy {
+		grid-area: 2 / 1;
+		width: 100%;
+		margin: 0;
+		box-shadow: none;
+	}
+}
 .public-region-page .public-home-section > header { border-top: 3px solid var(--poster-ink); padding-top: 18px; }
 .public-region-page .public-home-section > header .eyebrow { color: var(--poster-blue); }
 .public-region-page .public-home-section > header h2 { color: var(--poster-ink); font-family: var(--poster-display); text-transform: uppercase; }

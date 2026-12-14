@@ -4,6 +4,17 @@ import type { Route } from "./+types/public-region";
 import { dashboardRegions, regionPath } from "~/lib/regions";
 import { listPublishedCalendarEvents, listPublishedOrganizations } from "~/models/public-directory.server";
 
+const regionalArt = {
+	"Great North Woods": "tracks",
+	"North Country": "tracks",
+	"White Mountains": "ski-lift",
+	"Lakes Region": "lakes",
+	"Dartmouth-Lake Sunapee Region": "kayaks",
+	"Monadnock Region": "mountain",
+	"Merrimack Valley": "state-house",
+	Seacoast: "tugboats",
+} satisfies Record<typeof dashboardRegions[number], string>;
+
 export async function loader({ params, context }: Route.LoaderArgs) {
 	const region = dashboardRegions.find((name) => regionPath(name) === "/regions/" + params.region);
 	if (!region) throw new Response("Region not found", { status: 404 });
@@ -24,7 +35,14 @@ export function meta({ data }: Route.MetaArgs) {
 export default function PublicRegion({ loaderData: { region, organizations, events } }: Route.ComponentProps) {
 	const query = "?region=" + encodeURIComponent(region);
 	return <div className="public-calendar-page public-region-page">
-		<header className="public-calendar-heading"><div><p className="eyebrow">NH Connect / Regional guide</p><h1>{region}</h1><p>Meet the organizations working here and find your next community gathering.</p></div></header>
+		<header className="region-hero" data-art={regionalArt[region]}>
+			<div className="region-hero-art" style={{ backgroundImage: `url("/images/region-${regionalArt[region]}.webp")` }} />
+			<div className="region-hero-copy">
+				<p className="eyebrow">NH Connect / Regional guide</p>
+				<h1>{region}</h1>
+				<p>Meet the organizations working here and find your next community gathering.</p>
+			</div>
+		</header>
 		<section className="public-home-section" aria-labelledby="regional-organizations">
 			<header><div><p className="eyebrow">Local directory</p><h2 id="regional-organizations">Meet your neighbors</h2></div>
 				<Link to={"/directory" + query}>Browse the regional directory →</Link></header>
