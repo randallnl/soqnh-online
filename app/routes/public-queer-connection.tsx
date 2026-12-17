@@ -84,12 +84,15 @@ export default function QueerConnection({ loaderData }: Route.ComponentProps) {
 					</div>
 					<p className="qc-facts">Free to attend <b aria-hidden="true">✦</b> 60 minutes <b aria-hidden="true">✦</b> Allies welcome</p>
 				</div>
-				<img
-					alt="Know Your NH. A rainbow map from State of Queer showing the Great North, White Mountains, Dartmouth-Lake Sunapee, Lakes Region, Monadnock, Merrimack Valley and Seacoast."
-					width="1545"
-					height="1999"
-					src="/images/know-your-nh.webp"
-				/>
+				<figure>
+					<img
+						alt="A performer wearing a rainbow flag and holding a microphone reaches out to a crowd at an outdoor festival."
+						width="1500"
+						height="999"
+						src="/images/queer-connection-hero.webp"
+					/>
+					<figcaption>Photo by WeAreAllArt | Whitney</figcaption>
+				</figure>
 			</div>
 		</section>
 

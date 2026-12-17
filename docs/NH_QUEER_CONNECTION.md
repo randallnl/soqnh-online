@@ -7,7 +7,7 @@ The immediate scope is an unpublished landing page. Proposed workflows below nee
 
 ## How to update the draft
 
-- The public route is [public-queer-connection.tsx](../app/routes/public-queer-connection.tsx). The page uses the public header and footer, its own stylesheet and the [Know Your NH map](../public/images/know-your-nh.webp) from State of Queer.
+- The public route is [public-queer-connection.tsx](../app/routes/public-queer-connection.tsx). The page uses the public header and footer, its own stylesheet and a [hero photograph](../public/images/queer-connection-hero.webp) by WeAreAllArt | Whitney.
 - Edit [queer-connection.server.ts](../app/models/queer-connection.server.ts) through code review. Add only confirmed public gatherings to the schedule. Use ISO timestamps with Z or an explicit UTC offset. Guests are optional. The loader selects the earliest future start and displays Eastern time.
 - The [community input survey](https://wkf.ms/4BLgQbj) is configured. Supply approved HTTPS links for recurring registration and each spotlight form independently. Registration should include consent, duplicate prevention and unsubscribe options before enabling it. Never put meeting credentials or participant data here.
 - Add only reviewed anonymous quotes and aggregate updates to the public feedback configuration. Keep raw survey responses outside this repository. Until a review workflow is agreed, leave new submissions unpublished.

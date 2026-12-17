@@ -85,15 +85,27 @@
 	padding-block: clamp(2.5rem, 4vw, 4rem);
 }
 
-.qc-hero img {
-	display: block;
-	width: min(88%, 430px);
-	height: auto;
+.qc-hero figure {
+	width: 100%;
+	margin: 0;
+	padding: .7rem;
 	justify-self: center;
+	background: white;
 	border: 2px solid var(--ink);
 	box-shadow: 7px 7px var(--ink);
 	transform: rotate(2deg);
 }
+
+.qc-hero img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 5 / 4;
+	object-fit: cover;
+	object-position: 60% center;
+}
+
+.qc-hero figcaption { margin-top: .55rem; text-align: left; font-size: .85rem; }
 
 .qc h1 {
 	margin: 1.05rem 0 1.65rem;
@@ -266,7 +278,8 @@
 	.qc-hero .qc-wrap { padding-block: 2.35rem 1.4rem; }
 	.qc-hero .qc-intro + p { padding: 0; max-width: none; }
 	.qc h1 { font-size: min(11.85vw, 5rem); margin-block: .9rem 1.3rem; }
-	.qc-hero img { width: min(94%, 400px); margin-block: 2rem 1rem; }
+	.qc-hero figure { width: 98%; margin-block: 2rem 1rem; padding: .5rem; }
+	.qc-hero img { aspect-ratio: auto; }
 	.qc-next .qc-wrap { padding-block: 2rem; gap: 1.25rem; }
 	.qc-next .qc-wrap > div + div { padding: 1.25rem 0 0; border: 0; border-top: 1px solid #fff5df70; }
 	.qc-next .qc-wrap > div + div p { max-width: none; }
