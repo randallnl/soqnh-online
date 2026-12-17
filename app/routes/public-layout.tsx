@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Outlet, useLocation } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 
 import { Icon } from "~/components/icon";
 
@@ -30,6 +30,7 @@ export default function PublicLayout() {
 				</details>
 				<Link aria-current={calendarActive ? "page" : undefined} className={calendarActive ? "public-nav-active" : undefined} onClick={() => setMenuOpen(false)} to="/calendar">Community Calendar</Link>
 				<Link aria-current={directoryActive ? "page" : undefined} className={directoryActive ? "public-nav-active" : undefined} onClick={() => setMenuOpen(false)} to="/directory">Directory</Link>
+				<NavLink className={({ isActive }) => isActive ? "public-nav-active" : undefined} onClick={() => setMenuOpen(false)} to="/queer-connection">NH Queer Connection</NavLink>
 				<Link className="button button--primary button--compact" onClick={() => setMenuOpen(false)} to="/login?returnTo=/home">Member sign in</Link>
 			</nav>
 		</header>

@@ -6755,7 +6755,7 @@ a.public-upcoming-event-card:hover { box-shadow: var(--shadow-md); transform: tr
 	.public-upcoming-event-card { grid-template-columns: 180px minmax(0, 1fr); }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1060px) {
 	.public-menu-button { display: grid; }
 	.public-primary-nav {
 		position: absolute;
