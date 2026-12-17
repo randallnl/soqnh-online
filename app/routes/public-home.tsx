@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
 import type { Route } from "./+types/public-home";
+import { publicPageMeta } from "~/lib/public-meta";
 import { Icon } from "~/components/icon";
 import { PublicHeroCarousel, type PublicHeroSlide } from "~/components/public-hero-carousel";
 import { PublicEventPreview, PublicOrganizationPreview } from "~/components/public-preview-grids";
@@ -20,11 +21,29 @@ function todayInNewHampshire() {
 	return `${value("year")}-${value("month")}-${value("day")}`;
 }
 
-export function meta() {
-	return [
-		{ title: "NH Connect · Find community across New Hampshire" },
-		{ name: "description", content: "Explore affirming organizations and community events across New Hampshire through Queerlective's NH Connect." },
-	];
+const defaultHero = {
+	id: "default",
+	eyebrow: "NH Connect by Queerlective",
+	headline: "Find community. Share space. Stay connected.",
+	message: "Discover affirming organizations, businesses, resources, and gatherings across New Hampshire.",
+	imageAlt: "Queerlective community members carrying a parade quilt through Manchester",
+	imageUrl: "/images/manchester-parade-quilt-hero.jpg",
+	width: 2400,
+	height: 1143,
+	photoCredit: "Photo by Steven Hamilton",
+	primaryButtonLabel: "Explore the directory",
+	primaryButtonUrl: "/directory",
+	secondaryButtonLabel: "View community events",
+	secondaryButtonUrl: "/calendar",
+};
+
+export function meta({ loaderData }: Route.MetaArgs) {
+	return publicPageMeta({
+		path: "/",
+		title: "NH Connect · Find community across New Hampshire",
+		description: "Explore affirming organizations and community events across New Hampshire through Queerlective's NH Connect.",
+		hero: loaderData?.slides[0] ?? defaultHero,
+	});
 }
 
 export function headers() {
@@ -37,35 +56,30 @@ export async function loader({ context }: Route.LoaderArgs) {
 		listPublishedUpcomingCalendarEvents(context.cloudflare.env, todayInNewHampshire()),
 		listActivePublicSpotlights(context.cloudflare.env),
 	]);
+	const slides: PublicHeroSlide[] = spotlights.map((spotlight) => ({
+		id: spotlight.id,
+		eyebrow: spotlight.eyebrow,
+		headline: spotlight.headline,
+		message: spotlight.message,
+		imageUrl: `/spotlights/${encodeURIComponent(spotlight.id)}/media`,
+		imageAlt: spotlight.imageAlt,
+		photoCredit: spotlight.photoCredit,
+		primaryButtonLabel: spotlight.primaryButtonLabel,
+		primaryButtonUrl: spotlight.primaryButtonUrl,
+		secondaryButtonLabel: spotlight.secondaryButtonLabel,
+		secondaryButtonUrl: spotlight.secondaryButtonUrl,
+	}));
 	return {
 		organizationCount: organizations.length,
 		organizations: organizations.slice(0, DIRECTORY_PREVIEW_LIMIT),
 		upcomingEvents,
-		spotlights,
+		slides: slides.length ? slides : [defaultHero],
 	};
 }
 
 export default function PublicHome({ loaderData }: Route.ComponentProps) {
-	const slides: PublicHeroSlide[] = loaderData.spotlights.length > 0
-		? loaderData.spotlights.map((spotlight) => ({
-			...spotlight,
-			imageUrl: `/spotlights/${encodeURIComponent(spotlight.id)}/media`,
-		}))
-		: [{
-			id: "default",
-			eyebrow: "NH Connect by Queerlective",
-			headline: "Find community. Share space. Stay connected.",
-			message: "Discover affirming organizations, businesses, resources, and gatherings across New Hampshire.",
-			imageAlt: "Queerlective community members carrying a parade quilt through Manchester",
-			imageUrl: "/images/manchester-parade-quilt-hero.jpg",
-			photoCredit: "Photo by Steven Hamilton",
-			primaryButtonLabel: "Explore the directory",
-			primaryButtonUrl: "/directory",
-			secondaryButtonLabel: "View community events",
-			secondaryButtonUrl: "/calendar",
-		}];
 	return <>
-		<PublicHeroCarousel slides={slides} />
+		<PublicHeroCarousel slides={loaderData.slides} />
 
 		<div className="public-home-content">
 			<section aria-label="Explore NH Connect" className="public-home-paths">

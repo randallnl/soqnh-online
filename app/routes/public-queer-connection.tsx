@@ -2,6 +2,7 @@ import { Link } from "react-router";
 
 import type { Route } from "./+types/public-queer-connection";
 import { Icon, type IconName } from "~/components/icon";
+import { publicPageMeta } from "~/lib/public-meta";
 import { publicGathering } from "~/lib/gatherings";
 import { queerConnection } from "~/models/queer-connection.server";
 import styles from "./queer-connection.css?url";
@@ -11,11 +12,20 @@ export const links: Route.LinksFunction = () => [
 	{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,72,900,100,1;1,72,900,100,1&display=swap" },
 ];
 
+const hero = {
+	imageUrl: "/images/queer-connection-hero.webp",
+	imageAlt: "A performer wearing a rainbow flag and holding a microphone reaches out to a crowd at an outdoor festival.",
+	width: 1500,
+	height: 999,
+};
+
 export function meta() {
-	return [
-		{ title: "NH Queer Connection · NH Connect" },
-		{ name: "description", content: "Join Queerlective for a free monthly virtual gathering. Meet people across New Hampshire, discover local artists and find ways to get involved. Allies welcome!" },
-	];
+	return publicPageMeta({
+		path: "/queer-connection",
+		title: "NH Queer Connection · NH Connect",
+		description: "Join Queerlective for a free monthly virtual gathering. Meet people across New Hampshire, discover local artists and find ways to get involved. Allies welcome!",
+		hero,
+	});
 }
 
 export function headers() {
@@ -85,12 +95,7 @@ export default function QueerConnection({ loaderData }: Route.ComponentProps) {
 					<p className="qc-facts">Free to attend <b aria-hidden="true">✦</b> 60 minutes <b aria-hidden="true">✦</b> Allies welcome</p>
 				</div>
 				<figure>
-					<img
-						alt="A performer wearing a rainbow flag and holding a microphone reaches out to a crowd at an outdoor festival."
-						width="1500"
-						height="999"
-						src="/images/queer-connection-hero.webp"
-					/>
+					<img alt={hero.imageAlt} width={hero.width} height={hero.height} src={hero.imageUrl} />
 					<figcaption>Photo by WeAreAllArt | Whitney</figcaption>
 				</figure>
 			</div>
