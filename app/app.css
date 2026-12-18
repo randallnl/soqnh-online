@@ -6509,6 +6509,18 @@ h3 {
 .public-home-carousel-dots button[aria-pressed="true"] { width: 24px; border-radius: 999px; background: #fff; }
 .public-home-carousel-pause { min-width: 52px !important; font-size: .66rem; font-weight: 800; }
 .spotlight-poster-copy { align-self: center; padding: clamp(26px, 5vw, 80px); color: white; overflow-wrap: anywhere; }
+.community-spotlight-label {
+	display: inline-block;
+	margin-bottom: 18px;
+	padding: 8px 13px;
+	background: var(--poster-lime);
+	color: var(--poster-ink);
+	font-size: clamp(.8rem, 1.1vw, 1rem);
+	font-weight: 900;
+	letter-spacing: .08em;
+	line-height: 1.3;
+	text-transform: uppercase;
+}
 .spotlight-poster-copy .eyebrow { color: white; margin-bottom: 16px; letter-spacing: .12em; }
 .spotlight-poster-copy h1 { color: var(--poster-lime); font: 900 clamp(2.6rem, 5.6vw, 5.9rem)/.97 var(--poster-display); letter-spacing: -.035em; text-transform: uppercase; text-wrap: balance; }
 .spotlight-poster-copy > p:not(.eyebrow) { margin-top: 20px; max-width: 52ch; line-height: 1.55; font-size: clamp(1rem, 1.5vw, 1.2rem); }

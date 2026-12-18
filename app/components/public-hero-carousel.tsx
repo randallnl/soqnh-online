@@ -3,6 +3,7 @@ import { Link } from "react-router";
 
 export type PublicHeroSlide = {
 	id: string;
+	isSpotlight: boolean;
 	eyebrow: string | null;
 	headline: string;
 	message: string;
@@ -50,7 +51,7 @@ export function PublicHeroCarousel({ slides }: { slides: PublicHeroSlide[] }) {
 	const move = (amount: number) => setActiveIndex((index) => (index + amount + slides.length) % slides.length);
 
 	return <section
-		aria-label="Featured community spotlights"
+		aria-label={slides[0]?.isSpotlight ? "Featured community spotlights" : "Welcome to NH Connect"}
 		aria-roledescription="carousel"
 		className="public-home-carousel"
 		onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setInteractionPaused(false); }}
@@ -67,7 +68,10 @@ export function PublicHeroCarousel({ slides }: { slides: PublicHeroSlide[] }) {
 				key={slide.id}
 			>
 				<div className="spotlight-poster-copy">
-					{slide.eyebrow && <p className="eyebrow">{slide.eyebrow}</p>}
+					{slide.isSpotlight && <span className="community-spotlight-label">Community Spotlight</span>}
+					{slide.eyebrow && !(slide.isSpotlight && /^community\s+spotlights?:?$/i.test(slide.eyebrow.trim())) && (
+						<p className="eyebrow">{slide.eyebrow}</p>
+					)}
 					<h1>{slide.headline}</h1>
 					<p>{slide.message}</p>
 					{(slide.primaryButtonLabel || slide.secondaryButtonLabel) && <div className="public-home-hero-actions">

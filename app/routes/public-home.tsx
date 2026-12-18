@@ -23,6 +23,7 @@ function todayInNewHampshire() {
 
 const defaultHero = {
 	id: "default",
+	isSpotlight: false,
 	eyebrow: "NH Connect by Queerlective",
 	headline: "Find community. Share space. Stay connected.",
 	message: "Discover affirming organizations, businesses, resources, and gatherings across New Hampshire.",
@@ -58,6 +59,7 @@ export async function loader({ context }: Route.LoaderArgs) {
 	]);
 	const slides: PublicHeroSlide[] = spotlights.map((spotlight) => ({
 		id: spotlight.id,
+		isSpotlight: true,
 		eyebrow: spotlight.eyebrow,
 		headline: spotlight.headline,
 		message: spotlight.message,
