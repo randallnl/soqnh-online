@@ -110,7 +110,7 @@ export default function QueerConnection({ loaderData }: Route.ComponentProps) {
 						{next
 							? <time dateTime={next.startsAt}>{next.date} · {next.time}</time>
 							: <p>Date and time coming soon.</p>}
-						<p>Virtual · {next ? "Monthly gathering" : "Planned for the first week of each month"}</p>
+						<p>Virtual · Second Monday of each month</p>
 						{next?.artist && <p>Featured artist · {next.artist}</p>}
 						{next?.organization && <p>Featured organization · {next.organization}</p>}
 					</div>

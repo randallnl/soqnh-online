@@ -9,7 +9,8 @@ The immediate scope is an unpublished landing page. Proposed workflows below nee
 
 - The public route is [public-queer-connection.tsx](../app/routes/public-queer-connection.tsx). The page uses the public header and footer, its own stylesheet and a [hero photograph](../public/images/queer-connection-hero.webp) by WeAreAllArt | Whitney.
 - Edit [queer-connection.server.ts](../app/models/queer-connection.server.ts) through code review. Add only confirmed public gatherings to the schedule. Use ISO timestamps with Z or an explicit UTC offset. Guests are optional. The loader selects the earliest future start and displays Eastern time.
-- The [community input survey](https://wkf.ms/4BLgQbj) is configured. Supply approved HTTPS links for recurring registration and each spotlight form independently. Registration should include consent, duplicate prevention and unsubscribe options before enabling it. Never put meeting credentials or participant data here.
+- Keep [Zoom registration](https://us06web.zoom.us/meeting/register/bEFOngo-RZa_knKacFtG-w) in sync with the second Monday schedule. Never put meeting credentials or participant data here.
+- The [community input survey](https://wkf.ms/4BLgQbj) is separate from registration. Supply approved HTTPS links for each spotlight form independently.
 - Add only reviewed anonymous quotes and aggregate updates to the public feedback configuration. Keep raw survey responses outside this repository. Until a review workflow is agreed, leave new submissions unpublished.
 - The calendar has no program identifier. There is no automatic calendar match, mailing list, form processing, archive or admin editor for this page. Account invitations and homepage spotlights are separate features.
 - Check registration and feedback links, fallback messages and mobile navigation locally. Keep the draft unpublished pending explicit approval.
@@ -71,8 +72,7 @@ The event should feel more like a fun community variety show than a conventional
 - Free to attend.
 - Virtual.
 - 60 minutes.
-- Held during the first week of each month.
-- Recurring day and time to be informed by community feedback.
+- Held on the second Monday of each month at 6 p.m. Eastern during the pilot.
 - Participants sign up once and receive invitations to future gatherings.
 
 During the pilot period, each gathering should include the following recurring elements.
@@ -159,7 +159,7 @@ These responsibilities do not necessarily need to appear on the public landing p
 
 An introductory session was held on December 7, 2026.
 
-The first three full monthly gatherings are planned for January, February, and March 2027.
+The first three full monthly gatherings are planned for January 11, February 8 and March 8, 2027.
 
 ### January
 
@@ -226,7 +226,7 @@ The goal is to show people that their feedback influences real decisions.
 
 ## Community input survey
 
-The following is the original draft. The [current survey](https://wkf.ms/4BLgQbj) is hosted on Monday.com.
+The following is the updated draft. The [current survey](https://wkf.ms/4BLgQbj) is hosted separately on Monday.com.
 
 The survey should be suitable for existing mailing list subscribers and people who attended the introductory gathering.
 
@@ -238,7 +238,7 @@ Queerlective, with support from NH Outright, is launching NH Queer Connection, a
 
 Building on the work of NH Queer Consortium, we want to create a fun space where people can make new friends, discover what's happening across New Hampshire, celebrate local artists and organizations, and find ways to get involved in their communities.
 
-Beginning in January 2027, we'll gather during the first week of each month. We're using the first three months to experiment with different activities and learn what people want from this space.
+Beginning in January 2027, we'll gather on the second Monday of each month. We're using the first three months to experiment with different activities and learn what people want from this space.
 
 Whether or not you attended our introductory gathering in December, we'd love your input!
 
@@ -254,17 +254,11 @@ Short answer. Required.
 - No, but I'm interested in future gatherings.
 - No, I'm just learning about it.
 
-#### 3. Which evenings generally work best for you during the first week of the month?
+#### 3. Does the second Monday of each month at 6 p.m. Eastern generally work for you?
 
-Select all that apply.
-
-- Monday
-- Tuesday
-- Wednesday
-- Thursday
-- Friday
-- Saturday
-- Sunday
+- Yes
+- Sometimes
+- No
 
 #### 4. What would you like to get out of this space?
 
@@ -699,12 +693,8 @@ These are proposed routes, not mandatory architectural decisions. A single landi
 
 The following items still need to be confirmed:
 
-- Recurring meeting day.
-- Recurring meeting time.
-- Exact date of the next gathering.
-- Registration provider or existing subscription workflow.
-- Meeting platform and invitation delivery process.
-- Confirm whether to include the second week as a scheduling option. The linked survey asks about both weeks.
+- Meeting dates, times and registration after the March 2027 pilot.
+- Invitation delivery, reminders and unsubscribe preferences.
 - Artist spotlight submission workflow.
 - Organization spotlight submission workflow.
 - Initial featured guests.

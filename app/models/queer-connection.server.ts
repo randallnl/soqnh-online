@@ -3,7 +3,12 @@ import type { GatheringProgram } from "~/lib/gatherings";
 // Public, reviewed content only. Keep links absent until the workflows are confirmed.
 export const queerConnection: GatheringProgram = {
 	name: "NH Queer Connection",
-	schedule: [],
+	schedule: [
+		{ startsAt: "2027-01-11T18:00:00-05:00" },
+		{ startsAt: "2027-02-08T18:00:00-05:00" },
+		{ startsAt: "2027-03-08T18:00:00-05:00" },
+	],
+	registrationUrl: "https://us06web.zoom.us/meeting/register/bEFOngo-RZa_knKacFtG-w",
 	surveyUrl: "https://wkf.ms/4BLgQbj",
 	feedback: {
 		attribution: "Community responses from December 7, 2026.",
