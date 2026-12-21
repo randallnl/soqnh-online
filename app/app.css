@@ -6455,6 +6455,7 @@ h3 {
 		box-shadow: none;
 	}
 }
+.public-calendar-page.public-region-page { padding-top: 0; }
 .public-region-page .public-home-section > header { border-top: 3px solid var(--poster-ink); padding-top: 18px; }
 .public-region-page .public-home-section > header .eyebrow { color: var(--poster-blue); }
 .public-region-page .public-home-section > header h2 { color: var(--poster-ink); font-family: var(--poster-display); text-transform: uppercase; }

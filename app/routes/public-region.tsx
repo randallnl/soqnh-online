@@ -34,7 +34,7 @@ export function meta({ data }: Route.MetaArgs) {
 
 export default function PublicRegion({ loaderData: { region, organizations, events } }: Route.ComponentProps) {
 	const query = "?region=" + encodeURIComponent(region);
-	return <div className="public-calendar-page public-region-page">
+	return <>
 		<header className="region-hero" data-art={regionalArt[region]}>
 			<div className="region-hero-art" style={{ backgroundImage: `url("/images/region-${regionalArt[region]}.webp")` }} />
 			<div className="region-hero-copy">
@@ -43,6 +43,7 @@ export default function PublicRegion({ loaderData: { region, organizations, even
 				<p>Meet the organizations working here and find your next community gathering.</p>
 			</div>
 		</header>
+		<div className="public-calendar-page public-region-page">
 		<section className="public-home-section" aria-labelledby="regional-organizations">
 			<header><div><p className="eyebrow">Local directory</p><h2 id="regional-organizations">Meet your neighbors</h2></div>
 				<Link to={"/directory" + query}>Browse the regional directory →</Link></header>
@@ -53,5 +54,6 @@ export default function PublicRegion({ loaderData: { region, organizations, even
 				<Link to={"/calendar" + query}>Explore the regional calendar →</Link></header>
 			{events.length ? <PublicEventPreview events={events} /> : <p className="region-empty">No public events from regional hosts in the next 30 days.</p>}
 		</section>
-	</div>;
+		</div>
+	</>;
 }
