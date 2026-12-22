@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { GatheringWordmark, gatheringFonts } from "./gathering-wordmark";
+import { GatheringWordmark } from "./gathering-wordmark";
 
 export type PublicHeroSlide = {
 	theme?: "queer-connection";
@@ -61,7 +61,6 @@ export function PublicHeroCarousel({ slides }: { slides: PublicHeroSlide[] }) {
 		onMouseEnter={() => setInteractionPaused(true)}
 		onMouseLeave={() => setInteractionPaused(false)}
 	>
-		{slides.some(slide => slide.theme === "queer-connection") && <link rel="stylesheet" href={gatheringFonts} />}
 		<div aria-live="off" className="public-home-carousel-slides">
 			{slides.map((slide, index) => <article
 				aria-hidden={index !== activeIndex}
@@ -77,8 +76,7 @@ export function PublicHeroCarousel({ slides }: { slides: PublicHeroSlide[] }) {
 						<p className="eyebrow">{slide.eyebrow}</p>
 					)}
 					{slide.theme === "queer-connection" ? <GatheringWordmark name={slide.headline} /> : <h1>{slide.headline}</h1>}
-					<p>{slide.message}</p>
-					{slide.theme === "queer-connection" && <div className="gathering-details">Free on Zoom · Hosted by Randall of Queerlective</div>}
+					{slide.theme === "queer-connection" ? <div className="gathering-details">{slide.message}</div> : <p>{slide.message}</p>}
 					{(slide.primaryButtonLabel || slide.secondaryButtonLabel) && <div className="public-home-hero-actions">
 						<SlideLink label={slide.primaryButtonLabel} url={slide.primaryButtonUrl} />
 						<SlideLink label={slide.secondaryButtonLabel} secondary url={slide.secondaryButtonUrl} />

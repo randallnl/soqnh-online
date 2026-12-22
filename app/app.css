@@ -6388,8 +6388,8 @@ h3 {
 }
 
 .public-brand img {
-	width: 62px;
-	height: 62px;
+	width: 90px;
+	height: 90px;
 	object-fit: contain;
 }
 
@@ -6565,11 +6565,12 @@ h3 {
 .public-home-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .public-home-hero-secondary { border: 1px solid rgba(255, 255, 255, .72); color: #fff; background: rgba(255, 255, 255, .1); backdrop-filter: blur(6px); }
 .public-home-hero-secondary:hover { color: var(--ink-900); background: #fff; }
-.gathering-wordmark svg {
+.gathering-wordmark { display: flow-root; }
+.gathering-wordmark img {
 	display: block;
 	width: 100%;
-	font: 400 112px Anton, Impact, "Arial Narrow", sans-serif;
-	letter-spacing: normal;
+	height: auto;
+	margin-block: -7%;
 }
 .public-home-carousel-slide[data-theme="queer-connection"] {
 	--poster-lime: #99f06b;
@@ -6584,15 +6585,7 @@ h3 {
 	transform: rotate(-1deg);
 }
 [data-theme="queer-connection"] .eyebrow { margin-bottom: 8px; }
-[data-theme="queer-connection"] .gathering-wordmark { max-width: 310px; margin-inline: auto; }
-[data-theme="queer-connection"] .spotlight-poster-copy > p:not(.eyebrow) {
-	margin: 8px auto 14px;
-	max-width: 24ch;
-	text-wrap: balance;
-	font: 400 clamp(1.55rem, 2.3vw, 2rem)/1 "Patrick Hand", cursive;
-	color: #ff83ce;
-	text-transform: uppercase;
-}
+[data-theme="queer-connection"] .gathering-wordmark { max-width: 390px; margin-inline: auto; }
 .gathering-details { font-size: .95rem; font-weight: 700; }
 [data-theme="queer-connection"] .public-home-hero-actions { justify-content: center; margin-top: 18px; }
 [data-theme="queer-connection"] .button { border-radius: 4px; }
@@ -6604,7 +6597,7 @@ h3 {
 }
 [data-theme="queer-connection"] .spotlight-poster-photo img { background: transparent; }
 @media (max-width: 740px) {
-	[data-theme="queer-connection"] .gathering-wordmark { max-width: 220px; }
+	[data-theme="queer-connection"] .gathering-wordmark { max-width: 290px; }
 	[data-theme="queer-connection"] .spotlight-poster-photo > div { aspect-ratio: auto; min-height: 280px; }
 }
 .public-home-content { width: min(100% - 48px, 1320px); padding: 54px 0 96px; margin: 0 auto; }
@@ -6886,7 +6879,7 @@ a.public-upcoming-event-card:hover { box-shadow: var(--shadow-md); transform: tr
 	.public-utility-inner,
 	.public-header { width: min(100% - 28px, 1320px); }
 	.public-header { min-height: 82px; }
-	.public-brand img { width: 44px; height: 44px; }
+	.public-brand img { width: 68px; height: 68px; }
 	.public-brand strong { font-size: 1rem; }
 	.public-brand small { font-size: .58rem; }
 	.public-utility-inner nav { gap: 13px; }

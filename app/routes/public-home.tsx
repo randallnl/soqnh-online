@@ -2,7 +2,7 @@ import { Link } from "react-router";
 
 import type { Route } from "./+types/public-home";
 import { publicPageMeta } from "~/lib/public-meta";
-import { januaryPoster, gatheringTagline } from "~/lib/queer-connection";
+import { januaryPoster } from "~/lib/queer-connection";
 import { queerConnection } from "~/models/queer-connection.server";
 import { Icon } from "~/components/icon";
 import { PublicHeroCarousel, type PublicHeroSlide } from "~/components/public-hero-carousel";
@@ -82,7 +82,7 @@ export async function loader({ context }: Route.LoaderArgs) {
 			isSpotlight: true,
 			eyebrow: "January 11, 2027 · 6–7 PM Eastern",
 			headline: queerConnection.name,
-			message: gatheringTagline,
+			message: "Free on Zoom · Hosted by Randall of Queerlective",
 			imageUrl: januaryPoster.imageUrl,
 			imageAlt: januaryPoster.imageAlt,
 			photoCredit: null,

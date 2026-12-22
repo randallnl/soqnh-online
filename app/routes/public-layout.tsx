@@ -16,7 +16,7 @@ export default function PublicLayout() {
 
 		<header className={`public-header${menuOpen ? " public-header--open" : ""}`}>
 			<Link aria-label="NH Connect home" className="public-brand" onClick={() => setMenuOpen(false)} to="/">
-				<img alt="" src="/brand/nh-connect.svg" />
+				<img alt="" src="/brand/nh-connect.png" />
 				<span><strong>NH Connect</strong><small>By Queerlective</small></span>
 			</Link>
 			<button aria-expanded={menuOpen} aria-label={menuOpen ? "Close public navigation" : "Open public navigation"} className="public-menu-button" onClick={() => setMenuOpen((open) => !open)} type="button">

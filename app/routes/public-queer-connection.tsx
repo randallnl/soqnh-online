@@ -1,21 +1,20 @@
-import { GatheringWordmark, gatheringFonts } from "~/components/gathering-wordmark";
+import { GatheringWordmark } from "~/components/gathering-wordmark";
 import { Link } from "react-router";
 
 import type { Route } from "./+types/public-queer-connection";
 import { Icon, type IconName } from "~/components/icon";
 import { publicPageMeta } from "~/lib/public-meta";
 import { publicGathering } from "~/lib/gatherings";
-import { gatheringTagline } from "~/lib/queer-connection";
 import { queerConnection } from "~/models/queer-connection.server";
 import styles from "./queer-connection.css?url";
 
 export const links: Route.LinksFunction = () => [
 	{ rel: "stylesheet", href: styles },
-	{ rel: "stylesheet", href: gatheringFonts },
+	{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Anton&display=swap" },
 ];
 
 const hero = {
-	imageUrl: "/images/nh-queer-connection-preview.png",
+	imageUrl: "/images/nh-queer-connection-preview.png?v=2",
 	imageAlt: "NH Queer Connection with Randall of Queerlective. Free on Zoom the second Monday of each month, 6–7 p.m. Eastern.",
 	width: 1200,
 	height: 630,
@@ -87,7 +86,6 @@ export default function QueerConnection({ loaderData }: Route.ComponentProps) {
 			<div className="qc-wrap">
 				<div>
 					<GatheringWordmark name={name} />
-					<p className="qc-tagline">{gatheringTagline}</p>
 				</div>
 				<div>
 					<div className="qc-host">
