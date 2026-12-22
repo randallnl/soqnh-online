@@ -86,7 +86,6 @@
 	gap: clamp(2rem, 5vw, 5rem);
 	padding-block: clamp(2.5rem, 4vw, 4rem);
 }
-.qc h1 svg { display: block; width: 100%; font: 400 112px var(--display); }
 .qc-tagline {
 	color: var(--pink);
 	text-align: center;

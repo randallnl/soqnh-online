@@ -78,10 +78,11 @@ export async function loader({ context }: Route.LoaderArgs) {
 		&& !slides.some(slide => slide.headline.toLowerCase().includes("nh queer connection"))) {
 		slides.unshift({
 			id: "nh-queer-connection-january-2027",
+			theme: "queer-connection",
 			isSpotlight: true,
 			eyebrow: "January 11, 2027 · 6–7 PM Eastern",
 			headline: queerConnection.name,
-			message: gatheringTagline + " Join Randall from Queerlective for a free hour on Zoom. Allies welcome!",
+			message: gatheringTagline,
 			imageUrl: januaryPoster.imageUrl,
 			imageAlt: januaryPoster.imageAlt,
 			photoCredit: null,

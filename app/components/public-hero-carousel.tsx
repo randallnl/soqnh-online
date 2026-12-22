@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { GatheringWordmark, gatheringFonts } from "./gathering-wordmark";
 
 export type PublicHeroSlide = {
+	theme?: "queer-connection";
 	id: string;
 	isSpotlight: boolean;
 	eyebrow: string | null;
@@ -59,9 +61,11 @@ export function PublicHeroCarousel({ slides }: { slides: PublicHeroSlide[] }) {
 		onMouseEnter={() => setInteractionPaused(true)}
 		onMouseLeave={() => setInteractionPaused(false)}
 	>
+		{slides.some(slide => slide.theme === "queer-connection") && <link rel="stylesheet" href={gatheringFonts} />}
 		<div aria-live="off" className="public-home-carousel-slides">
 			{slides.map((slide, index) => <article
 				aria-hidden={index !== activeIndex}
+				data-theme={slide.theme}
 				aria-label={`${index + 1} of ${slides.length}: ${slide.headline}`}
 				className={`public-home-carousel-slide${index === activeIndex ? " public-home-carousel-slide--active" : ""}`}
 				inert={index !== activeIndex}
@@ -72,8 +76,9 @@ export function PublicHeroCarousel({ slides }: { slides: PublicHeroSlide[] }) {
 					{slide.eyebrow && !(slide.isSpotlight && /^community\s+spotlights?:?$/i.test(slide.eyebrow.trim())) && (
 						<p className="eyebrow">{slide.eyebrow}</p>
 					)}
-					<h1>{slide.headline}</h1>
+					{slide.theme === "queer-connection" ? <GatheringWordmark name={slide.headline} /> : <h1>{slide.headline}</h1>}
 					<p>{slide.message}</p>
+					{slide.theme === "queer-connection" && <div className="gathering-details">Free on Zoom · Hosted by Randall of Queerlective</div>}
 					{(slide.primaryButtonLabel || slide.secondaryButtonLabel) && <div className="public-home-hero-actions">
 						<SlideLink label={slide.primaryButtonLabel} url={slide.primaryButtonUrl} />
 						<SlideLink label={slide.secondaryButtonLabel} secondary url={slide.secondaryButtonUrl} />

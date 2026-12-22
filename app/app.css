@@ -6565,6 +6565,48 @@ h3 {
 .public-home-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .public-home-hero-secondary { border: 1px solid rgba(255, 255, 255, .72); color: #fff; background: rgba(255, 255, 255, .1); backdrop-filter: blur(6px); }
 .public-home-hero-secondary:hover { color: var(--ink-900); background: #fff; }
+.gathering-wordmark svg {
+	display: block;
+	width: 100%;
+	font: 400 112px Anton, Impact, "Arial Narrow", sans-serif;
+	letter-spacing: normal;
+}
+.public-home-carousel-slide[data-theme="queer-connection"] {
+	--poster-lime: #99f06b;
+	background: radial-gradient(#ffffff0b 1px, transparent 1px) 0 0 / 4px 4px, #191f1b;
+	text-align: center;
+}
+[data-theme="queer-connection"] .spotlight-poster-copy { padding: clamp(22px, 2vw, 38px); }
+[data-theme="queer-connection"] .community-spotlight-label {
+	background: #ffe256;
+	color: #191f1b;
+	margin-bottom: 12px;
+	transform: rotate(-1deg);
+}
+[data-theme="queer-connection"] .eyebrow { margin-bottom: 8px; }
+[data-theme="queer-connection"] .gathering-wordmark { max-width: 310px; margin-inline: auto; }
+[data-theme="queer-connection"] .spotlight-poster-copy > p:not(.eyebrow) {
+	margin: 8px auto 14px;
+	max-width: 24ch;
+	text-wrap: balance;
+	font: 400 clamp(1.55rem, 2.3vw, 2rem)/1 "Patrick Hand", cursive;
+	color: #ff83ce;
+	text-transform: uppercase;
+}
+.gathering-details { font-size: .95rem; font-weight: 700; }
+[data-theme="queer-connection"] .public-home-hero-actions { justify-content: center; margin-top: 18px; }
+[data-theme="queer-connection"] .button { border-radius: 4px; }
+[data-theme="queer-connection"] .button--primary { color: #191f1b; box-shadow: 4px 4px #ff791f; }
+[data-theme="queer-connection"] .button--primary:hover { background: #ffe256; border-color: #ffe256; }
+[data-theme="queer-connection"] .spotlight-poster-photo {
+	background: #00516e;
+	padding: clamp(14px, 1.8vw, 30px);
+}
+[data-theme="queer-connection"] .spotlight-poster-photo img { background: transparent; }
+@media (max-width: 740px) {
+	[data-theme="queer-connection"] .gathering-wordmark { max-width: 220px; }
+	[data-theme="queer-connection"] .spotlight-poster-photo > div { aspect-ratio: auto; min-height: 280px; }
+}
 .public-home-content { width: min(100% - 48px, 1320px); padding: 54px 0 96px; margin: 0 auto; }
 .public-home-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .public-home-paths > a { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 18px; padding: 28px; border: 1px solid var(--ink-100); border-radius: 20px; color: inherit; background: #fff; box-shadow: var(--shadow-sm); text-decoration: none; transition: box-shadow 160ms ease, transform 160ms ease; }

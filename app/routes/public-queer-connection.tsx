@@ -1,3 +1,4 @@
+import { GatheringWordmark, gatheringFonts } from "~/components/gathering-wordmark";
 import { Link } from "react-router";
 
 import type { Route } from "./+types/public-queer-connection";
@@ -10,14 +11,14 @@ import styles from "./queer-connection.css?url";
 
 export const links: Route.LinksFunction = () => [
 	{ rel: "stylesheet", href: styles },
-	{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Anton&family=Patrick+Hand&display=swap" },
+	{ rel: "stylesheet", href: gatheringFonts },
 ];
 
 const hero = {
-	imageUrl: "/images/queer-connection-hero.webp",
-	imageAlt: "A performer wearing a rainbow flag and holding a microphone reaches out to a crowd at an outdoor festival.",
-	width: 1500,
-	height: 999,
+	imageUrl: "/images/nh-queer-connection-preview.png",
+	imageAlt: "NH Queer Connection with Randall of Queerlective. Free on Zoom the second Monday of each month, 6–7 p.m. Eastern.",
+	width: 1200,
+	height: 630,
 };
 
 export function meta() {
@@ -85,17 +86,7 @@ export default function QueerConnection({ loaderData }: Route.ComponentProps) {
 		<section className="qc-hero">
 			<div className="qc-wrap">
 				<div>
-					<h1 aria-label={name}>
-						<svg viewBox="0 0 540 450" aria-hidden="true">
-							{["NH", "QUEER", "CONNECTION"].map((word, i) => (
-								<g key={word} transform={`translate(270 ${87 + i * 136}) rotate(${[-1, 1, -3][i]})`}>
-									<rect x="-242" y="-73" width="484" height="146" fill={["#ff791f", "#00516e", "#e565e7"][i]} />
-									<text y="49" textAnchor="middle" textLength={[110, 265, 452][i]} lengthAdjust="spacingAndGlyphs" fill={["#ffe256", "#99f06b", "#e6ffdc"][i]}>{word}</text>
-								</g>
-							))}
-							<path fill="#ffe256" d="M26 115q0 32 26 32-26 0-26 32 0-32-26-32 26 0 26-32M510 231q0 32 26 32-26 0-26 32 0-32-26-32 26 0 26-32"/>
-						</svg>
-					</h1>
+					<GatheringWordmark name={name} />
 					<p className="qc-tagline">{gatheringTagline}</p>
 				</div>
 				<div>
