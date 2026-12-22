@@ -1,5 +1,7 @@
 import type { GatheringProgram } from "~/lib/gatherings";
 
+const spotlightFormUrl = "https://forms.monday.com/forms/180942e567708c19aab73997a7aadb6e?r=use1";
+
 // Public, reviewed content only. Keep links absent until the workflows are confirmed.
 export const queerConnection: GatheringProgram = {
 	name: "NH Queer Connection",
@@ -10,6 +12,8 @@ export const queerConnection: GatheringProgram = {
 	],
 	registrationUrl: "https://us06web.zoom.us/meeting/register/bEFOngo-RZa_knKacFtG-w",
 	surveyUrl: "https://wkf.ms/4BLgQbj",
+	artistFormUrl: spotlightFormUrl,
+	communityFormUrl: spotlightFormUrl,
 	feedback: {
 		attribution: "Community responses from December 7, 2026.",
 		quotes: [

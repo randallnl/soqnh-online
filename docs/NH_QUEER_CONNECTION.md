@@ -10,7 +10,7 @@ The immediate scope is an unpublished landing page. Proposed workflows below nee
 - The public route is [public-queer-connection.tsx](../app/routes/public-queer-connection.tsx). The page uses the public header and footer, its own stylesheet and a [hero photograph](../public/images/queer-connection-hero.webp) by WeAreAllArt | Whitney.
 - Edit [queer-connection.server.ts](../app/models/queer-connection.server.ts) through code review. Add only confirmed public gatherings to the schedule. Use ISO timestamps with Z or an explicit UTC offset. Guests are optional. The loader selects the earliest future start and displays Eastern time.
 - Keep [Zoom registration](https://us06web.zoom.us/meeting/register/bEFOngo-RZa_knKacFtG-w) in sync with the second Monday schedule. Never put meeting credentials or participant data here.
-- The [community input survey](https://wkf.ms/4BLgQbj) is separate from registration. Supply approved HTTPS links for each spotlight form independently.
+- The [community input survey](https://wkf.ms/4BLgQbj) is separate from registration. Both spotlight buttons use the same Monday.com interest form, configured as `spotlightFormUrl`.
 - Add only reviewed anonymous quotes and aggregate updates to the public feedback configuration. Keep raw survey responses outside this repository. Until a review workflow is agreed, leave new submissions unpublished.
 - The calendar has no program identifier. There is no automatic calendar match, mailing list, form processing, archive or admin editor for this page. Account invitations and homepage spotlights are separate features.
 - Check registration and feedback links, fallback messages and mobile navigation locally. Keep the draft unpublished pending explicit approval.
