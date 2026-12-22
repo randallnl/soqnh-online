@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { isJanuaryGathering, januaryPoster } from "~/lib/queer-connection";
 import { Icon } from "~/components/icon";
 import { initials } from "~/lib/media";
 import { organizationCategoryLabel, organizationCategoryTone, parseOrganizationCategories } from "~/lib/organization-categories";
@@ -32,7 +33,7 @@ function formatEventDateTime(value: string) {
 export function PublicEventPreview({ events }: { events: PublicCalendarEvent[] }) {
 	return <div className="public-home-event-grid">{events.map((event) => {
 		const eventUrl = safeHttpUrl(event.registrationUrl) || safeHttpUrl(event.externalUrl) || safeHttpUrl(event.sourceUrl);
-		const imageUrl = safeHttpUrl(event.imageUrl);
+		const imageUrl = safeHttpUrl(event.imageUrl) ?? (isJanuaryGathering(event, event.organizationSlug) ? januaryPoster.imageUrl : null);
 		const contents = <>
 			<div className="public-upcoming-event-image">{imageUrl ? <img alt="" loading="lazy" referrerPolicy="no-referrer" src={imageUrl} /> : <Icon name="calendar" size={28} />}</div>
 			<div className="public-upcoming-event-body"><p>{formatEventDateTime(event.startsAt)}</p><h3>{event.title}</h3><span className="public-home-event-host"><span>{event.organizationHasLogo ? <img alt="" loading="lazy" src={`/directory/${encodeURIComponent(event.organizationSlug)}/media/logo`} /> : initials(event.organizationName, "Organization")}</span>{event.organizationName}</span>{eventUrl && <strong>View event <Icon name="chevron-right" size={15} /></strong>}</div>

@@ -4,12 +4,13 @@ import type { Route } from "./+types/public-queer-connection";
 import { Icon, type IconName } from "~/components/icon";
 import { publicPageMeta } from "~/lib/public-meta";
 import { publicGathering } from "~/lib/gatherings";
+import { gatheringTagline } from "~/lib/queer-connection";
 import { queerConnection } from "~/models/queer-connection.server";
 import styles from "./queer-connection.css?url";
 
 export const links: Route.LinksFunction = () => [
 	{ rel: "stylesheet", href: styles },
-	{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,72,900,100,1;1,72,900,100,1&display=swap" },
+	{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Anton&family=Patrick+Hand&display=swap" },
 ];
 
 const hero = {
@@ -84,20 +85,32 @@ export default function QueerConnection({ loaderData }: Route.ComponentProps) {
 		<section className="qc-hero">
 			<div className="qc-wrap">
 				<div>
-					<p className="qc-label"><span aria-hidden="true">✳</span> {name}</p>
-					<h1>I’m dreaming<br />of a <em>Queer NH.</em></h1>
-					<p className="qc-intro">Let’s get to know each other!</p>
-					<p>Join us for a monthly virtual gathering where we’ll meet people from across New Hampshire, share some of the cool things happening in our communities, and find ways to get involved.</p>
+					<h1 aria-label={name}>
+						<svg viewBox="0 0 540 450" aria-hidden="true">
+							{["NH", "QUEER", "CONNECTION"].map((word, i) => (
+								<g key={word} transform={`translate(270 ${87 + i * 136}) rotate(${[-1, 1, -3][i]})`}>
+									<rect x="-242" y="-73" width="484" height="146" fill={["#ff791f", "#00516e", "#e565e7"][i]} />
+									<text y="49" textAnchor="middle" textLength={[110, 265, 452][i]} lengthAdjust="spacingAndGlyphs" fill={["#ffe256", "#99f06b", "#e6ffdc"][i]}>{word}</text>
+								</g>
+							))}
+							<path fill="#ffe256" d="M26 115q0 32 26 32-26 0-26 32 0-32-26-32 26 0 26-32M510 231q0 32 26 32-26 0-26 32 0-32-26-32 26 0 26-32"/>
+						</svg>
+					</h1>
+					<p className="qc-tagline">{gatheringTagline}</p>
+				</div>
+				<div>
+					<div className="qc-host">
+						<img className="qc-portrait" src="/images/randall-nielsen.jpg" alt="Randall Nielsen" />
+						<p>Hosted by<br /><strong>Randall of Queerlective</strong></p>
+					</div>
+					<p>Hi, I’m Randall! I’d love for you to come hang out with us on Zoom. We’ll meet a local artist, hear what’s happening around New Hampshire and spend some time getting to know each other. And yes, there’s a raffle!</p>
+					{next && <time dateTime={next.startsAt}>{next.date} · {next.time}</time>}
 					<div className="qc-actions">
 						<Registration url={registrationUrl} />
 						<Link className="qc-text-link" to="#community-input" onClick={focusSection}>{surveyUrl ? "Share your ideas" : "What we heard"}</Link>
 					</div>
 					<p className="qc-facts">Free to attend <b aria-hidden="true">✦</b> 60 minutes <b aria-hidden="true">✦</b> Allies welcome</p>
 				</div>
-				<figure>
-					<img alt={hero.imageAlt} width={hero.width} height={hero.height} src={hero.imageUrl} />
-					<figcaption>Photo by WeAreAllArt | Whitney</figcaption>
-				</figure>
 			</div>
 		</section>
 
@@ -110,7 +123,7 @@ export default function QueerConnection({ loaderData }: Route.ComponentProps) {
 						{next
 							? <time dateTime={next.startsAt}>{next.date} · {next.time}</time>
 							: <p>Date and time coming soon.</p>}
-						<p>Virtual · Second Monday of each month</p>
+						<p>On Zoom · Second Monday of each month</p>
 						{next?.artist && <p>Featured artist · {next.artist}</p>}
 						{next?.organization && <p>Featured organization · {next.organization}</p>}
 					</div>

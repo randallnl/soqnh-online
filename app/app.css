@@ -6726,6 +6726,10 @@ h3 {
 .public-calendar-empty p { max-width: 480px; margin-top: 5px; font-size: .78rem; line-height: 1.5; }
 
 .public-footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; padding: 34px max(24px, calc((100% - 1320px) / 2)); color: rgba(255, 255, 255, .78); background: var(--ink-950); }
+.public-site img[src$="/nh-queer-connection-2027-01.png"] {
+	object-fit: contain;
+	background: #1c211d;
+}
 .public-footer strong { color: #fff; font-family: Nunito, ui-rounded, sans-serif; }
 .public-footer p { margin-top: 5px; font-size: .76rem; }
 .public-footer > div:last-child { display: flex; align-items: center; gap: 20px; font-size: .72rem; }

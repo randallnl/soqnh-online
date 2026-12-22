@@ -35,7 +35,14 @@ export default function PublicAbout() {
 				<div>
 					<p>That’s where NH Connect comes in. We’re Queerlective, and we built this site so you can look up a group you read about in the guide and find out what they’re doing this weekend.</p>
 					<p>Try the <Link to="/directory">directory</Link> to find an organization near you, or browse the <Link to="/calendar">Community Calendar</Link> by region. You don’t need an account for either one.</p>
-					<p>Organizations choose whether to appear in the public directory and can update their own information. There’s also an invite-only workspace where partners can plan projects together without making those conversations public.</p>
+				</div>
+			</section>
+			<section id="workspace">
+				<h2>For organizations</h2>
+				<div>
+					<p>Say you’re planning a workshop and need a space to host it. In the NH Connect workspace, you can ask around in the Community Feed. Once you’ve found a partner, you can start a project together and keep the planning in one place.</p>
+					<p>The workspace is invite-only. You can share updates with everyone in the workspace or just the members of a coalition you belong to. Your organization can also update its profile and submit events for review. Joining the workspace doesn’t automatically put you in the public directory. That’s a separate choice.</p>
+					<p><strong>Want an invitation?</strong> Email <a href="mailto:team@queerlective.com?subject=NH%20Connect%20workspace%20invitation">team@queerlective.com</a> with your name, your organization’s name and a little about what you’re working on. If you’re already a member, you can <Link to="/profile">request a role from your profile</Link>. An administrator will review your request.</p>
 				</div>
 			</section>
 			<section>

@@ -1,10 +1,11 @@
 .qc {
-	--ink: #29213f;
-	--cream: #fff5df;
-	--berry: #aa235e;
-	--pink: #ffabce;
-	--yellow: #ffdc77;
-	--display: Fraunces, Georgia, serif;
+	--ink: #191f1b;
+	--cream: #e6ffdc;
+	--berry: #00516e;
+	--pink: #ff83ce;
+	--yellow: #ffe256;
+	--lime: #99f06b;
+	--display: Anton, Impact, "Arial Narrow", sans-serif;
 	color: var(--ink);
 	background: var(--cream);
 	font-size: 1.1rem;
@@ -17,7 +18,8 @@
 }
 
 .qc h1, .qc h2 {
-	font: 900 clamp(2.25rem, 3.9vw, 3.5rem)/1.04 var(--display);
+	text-transform: uppercase;
+	font: 400 clamp(2.25rem, 3.9vw, 3.5rem)/1.04 var(--display);
 	letter-spacing: -.015em;
 	text-wrap: balance;
 }
@@ -62,7 +64,7 @@
 	color: white;
 	background: var(--berry);
 	border: 2px solid var(--ink);
-	border-radius: 40px;
+	border-radius: 4px;
 	box-shadow: 4px 4px 0 var(--ink);
 	font-weight: 700;
 	line-height: 1.25;
@@ -74,58 +76,59 @@
 
 /* The program poster */
 .qc-hero {
-	border-top: 2px solid var(--ink);
-	background: radial-gradient(#a95f3917 .8px, transparent 1px) 0 0 / 6px 6px;
+	color: white;
+	background: radial-gradient(#ffffff0b 1px, transparent 1px) 0 0 / 4px 4px, var(--ink);
 }
-
 .qc-hero .qc-wrap {
 	display: grid;
-	grid-template-columns: 53% 47%;
+	grid-template-columns: 1fr 1fr;
 	align-items: center;
+	gap: clamp(2rem, 5vw, 5rem);
 	padding-block: clamp(2.5rem, 4vw, 4rem);
 }
-
-.qc-hero figure {
-	width: 100%;
-	margin: 0;
-	padding: .7rem;
-	justify-self: center;
-	background: white;
-	border: 2px solid var(--ink);
-	box-shadow: 7px 7px var(--ink);
-	transform: rotate(2deg);
+.qc h1 svg { display: block; width: 100%; font: 400 112px var(--display); }
+.qc-tagline {
+	color: var(--pink);
+	text-align: center;
+	text-wrap: balance;
+	font: 400 clamp(1.65rem, 3.1vw, 2.8rem)/1 "Patrick Hand", cursive;
+	text-transform: uppercase;
 }
-
-.qc-hero img {
-	display: block;
-	width: 100%;
-	height: auto;
-	aspect-ratio: 5 / 4;
+.qc-host { display: flex; align-items: center; margin-bottom: 1.25rem; }
+.qc-host p {
+	padding: .55rem 1rem;
+	margin-left: -.6rem;
+	background: #e565e7;
+	color: var(--ink);
+	line-height: 1.2;
+	transform: rotate(-2deg);
+}
+.qc-host strong { font-size: 1.2em; }
+.qc-portrait {
+	width: clamp(100px, 13vw, 170px);
+	aspect-ratio: 1;
+	flex: none;
 	object-fit: cover;
 	object-position: 60% center;
+	border-radius: 50%;
+	box-shadow: 0 0 0 4px var(--yellow);
+	z-index: 1;
 }
-
-.qc-hero figcaption { margin-top: .55rem; text-align: left; font-size: .85rem; }
-
-.qc h1 {
-	margin: 1.05rem 0 1.65rem;
-	font-size: clamp(3.3rem, 6.35vw, 5.45rem);
-	line-height: 1.035;
-	letter-spacing: -.015em;
-	text-wrap: initial;
+.qc-hero time {
+	display: block;
+	color: var(--yellow);
+	font-weight: 850;
+	margin-top: 1.2rem;
 }
-.qc h1 em { color: var(--berry); }
+.qc-hero .qc-button { background: var(--lime); color: var(--ink); box-shadow: 4px 4px #ff791f; }
+.qc-hero .qc-button:hover { background: var(--yellow); }
+.qc-hero .qc-button:focus-visible { outline-color: white; }
+.qc-hero .qc-text-link, .qc-facts b { color: var(--pink); }
+.qc-hero .qc-text-link:hover { color: var(--yellow); }
 
 .qc-intro {
 	font-size: clamp(1.35rem, 2.05vw, 1.8rem);
 	margin-bottom: .6rem;
-}
-
-.qc-hero .qc-intro + p {
-	max-width: 48ch;
-	padding-right: 4%;
-	font-size: clamp(1.05rem, 1.4vw, 1.24rem);
-	line-height: 1.5;
 }
 
 .qc-actions {
@@ -140,9 +143,9 @@
 	font-size: 1rem;
 	font-weight: 600;
 }
-.qc-facts b { padding-inline: .45rem; color: var(--berry); }
+.qc-facts b { padding-inline: .45rem; }
 
-.qc-next, .qc-close { background: var(--ink); color: var(--cream); }
+.qc-next, .qc-close { background: var(--berry); color: white; }
 
 .qc-next .qc-wrap {
 	display: grid;
@@ -158,7 +161,7 @@
 	display: block;
 	margin-block: .35rem;
 	text-wrap: balance;
-	font: 900 clamp(1.65rem, 2.35vw, 2.15rem)/1.12 var(--display);
+	font: 400 clamp(1.65rem, 2.35vw, 2.15rem)/1.12 var(--display);
 	letter-spacing: -.01em;
 }
 .qc-next .qc-wrap > div + div {
@@ -207,7 +210,7 @@
 
 .qc-show {
 	padding-block: clamp(3.5rem, 6vw, 5.5rem);
-	background: #e2d2f6;
+	background: #ff791f;
 	border-block: 2px solid;
 }
 .qc-show h2 { text-align: center; }
@@ -220,7 +223,7 @@
 }
 .qc-segments > div, .qc-spots section {
 	border: 2px solid;
-	border-radius: 1.2rem;
+	border-radius: 4px;
 	box-shadow: 4px 5px var(--ink);
 	padding: 1.4rem;
 }
@@ -228,14 +231,14 @@
 .qc-segments h3 { margin: .8rem 0; }
 .qc-segments a { display: inline-block; margin-top: .8rem; }
 .qc-segments > :first-child, .qc-notes > :first-child { background: var(--yellow); }
-.qc-segments > :nth-child(2), .qc-notes > :nth-child(4), .qc-spots section:first-child { background: #ffc2d8; }
+.qc-segments > :nth-child(2), .qc-notes > :nth-child(4), .qc-spots section:first-child { background: var(--pink); }
 .qc-segments > :nth-child(3), .qc-notes > :nth-child(2) { background: #bfe2ff; }
-.qc-segments > :nth-child(4), .qc-notes > :nth-child(3), .qc-spots section + section { background: #c8eac7; }
+.qc-segments > :nth-child(4), .qc-notes > :nth-child(3), .qc-spots section + section { background: var(--lime); }
 .qc-segments > :last-child, .qc-notes > :last-child { background: var(--cream); }
 .qc-invite .qc-intro { margin-top: 1rem; color: var(--berry); }
 
 .qc-input {
-	background: #f5c7de;
+	background: #ffb4df;
 	border-block: 2px solid;
 }
 .qc-notes {
@@ -276,10 +279,7 @@
 	.qc-hero .qc-wrap, .qc-split, .qc-next .qc-wrap { grid-template-columns: minmax(0, 1fr); }
 	.qc-wrap { max-width: 610px; }
 	.qc-hero .qc-wrap { padding-block: 2.35rem 1.4rem; }
-	.qc-hero .qc-intro + p { padding: 0; max-width: none; }
-	.qc h1 { font-size: min(11.85vw, 5rem); margin-block: .9rem 1.3rem; }
-	.qc-hero figure { width: 98%; margin-block: 2rem 1rem; padding: .5rem; }
-	.qc-hero img { aspect-ratio: auto; }
+	.qc-host { justify-content: center; }
 	.qc-next .qc-wrap { padding-block: 2rem; gap: 1.25rem; }
 	.qc-next .qc-wrap > div + div { padding: 1.25rem 0 0; border: 0; border-top: 1px solid #fff5df70; }
 	.qc-next .qc-wrap > div + div p { max-width: none; }
@@ -299,7 +299,7 @@
 	.qc { font-size: 1.025rem; }
 	.qc .qc-label { font-size: .83rem; }
 	.qc-hero { text-align: center; }
-	.qc-hero .qc-label, .qc-actions { justify-content: center; }
+	.qc-actions { justify-content: center; }
 	.qc-actions { flex-direction: column; margin-block: 1.35rem 1rem; gap: 1.35rem; }
 	.qc-facts { font-size: clamp(.8rem, 3.8vw, 1rem); }
 	.qc-facts b { padding-inline: .16rem; }

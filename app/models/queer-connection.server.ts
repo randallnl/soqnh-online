@@ -1,4 +1,5 @@
 import type { GatheringProgram } from "~/lib/gatherings";
+import { januaryPoster } from "../lib/queer-connection";
 
 const spotlightFormUrl = "https://forms.monday.com/forms/180942e567708c19aab73997a7aadb6e?r=use1";
 
@@ -6,7 +7,7 @@ const spotlightFormUrl = "https://forms.monday.com/forms/180942e567708c19aab7399
 export const queerConnection: GatheringProgram = {
 	name: "NH Queer Connection",
 	schedule: [
-		{ startsAt: "2027-01-11T18:00:00-05:00" },
+		{ startsAt: januaryPoster.startsAt },
 		{ startsAt: "2027-02-08T18:00:00-05:00" },
 		{ startsAt: "2027-03-08T18:00:00-05:00" },
 	],

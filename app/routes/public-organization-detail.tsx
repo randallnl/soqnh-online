@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { isJanuaryGathering, januaryPoster } from "~/lib/queer-connection";
 
 import type { Route } from "./+types/public-organization-detail";
 import { Icon } from "~/components/icon";
@@ -75,7 +76,7 @@ export default function PublicOrganizationDetail({ loaderData }: Route.Component
 			<div className="public-upcoming-event-grid">
 				{upcomingEvents.map((event) => {
 					const eventUrl = safeHttpUrl(event.registrationUrl) || safeHttpUrl(event.externalUrl) || safeHttpUrl(event.sourceUrl);
-					const imageUrl = safeHttpUrl(event.imageUrl);
+					const imageUrl = safeHttpUrl(event.imageUrl) ?? (isJanuaryGathering(event, organization.slug) ? januaryPoster.imageUrl : null);
 					const contents = <>
 						<div className="public-upcoming-event-image">{imageUrl ? <img alt="" loading="lazy" referrerPolicy="no-referrer" src={imageUrl} /> : <Icon name="calendar" size={28} />}</div>
 						<div className="public-upcoming-event-body">

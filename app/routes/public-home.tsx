@@ -2,6 +2,8 @@ import { Link } from "react-router";
 
 import type { Route } from "./+types/public-home";
 import { publicPageMeta } from "~/lib/public-meta";
+import { januaryPoster, gatheringTagline } from "~/lib/queer-connection";
+import { queerConnection } from "~/models/queer-connection.server";
 import { Icon } from "~/components/icon";
 import { PublicHeroCarousel, type PublicHeroSlide } from "~/components/public-hero-carousel";
 import { PublicEventPreview, PublicOrganizationPreview } from "~/components/public-preview-grids";
@@ -71,11 +73,29 @@ export async function loader({ context }: Route.LoaderArgs) {
 		secondaryButtonLabel: spotlight.secondaryButtonLabel,
 		secondaryButtonUrl: spotlight.secondaryButtonUrl,
 	}));
+	if (!slides.length) slides.push(defaultHero);
+	if (Date.now() < Date.parse(januaryPoster.startsAt) && queerConnection.registrationUrl
+		&& !slides.some(slide => slide.headline.toLowerCase().includes("nh queer connection"))) {
+		slides.unshift({
+			id: "nh-queer-connection-january-2027",
+			isSpotlight: true,
+			eyebrow: "January 11, 2027 · 6–7 PM Eastern",
+			headline: queerConnection.name,
+			message: gatheringTagline + " Join Randall from Queerlective for a free hour on Zoom. Allies welcome!",
+			imageUrl: januaryPoster.imageUrl,
+			imageAlt: januaryPoster.imageAlt,
+			photoCredit: null,
+			primaryButtonLabel: "Register on Zoom",
+			primaryButtonUrl: queerConnection.registrationUrl,
+			secondaryButtonLabel: "About the gathering",
+			secondaryButtonUrl: "/queer-connection",
+		});
+	}
 	return {
 		organizationCount: organizations.length,
 		organizations: organizations.slice(0, DIRECTORY_PREVIEW_LIMIT),
 		upcomingEvents,
-		slides: slides.length ? slides : [defaultHero],
+		slides,
 	};
 }
 

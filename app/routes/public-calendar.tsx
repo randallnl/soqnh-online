@@ -1,4 +1,5 @@
 import { Form, Link } from "react-router";
+import { isJanuaryGathering, januaryPoster } from "~/lib/queer-connection";
 
 import type { Route } from "./+types/public-calendar";
 import { Icon } from "~/components/icon";
@@ -122,7 +123,7 @@ export default function PublicCalendar({ loaderData }: Route.ComponentProps) {
 
 			{loaderData.events.length > 0 && <div className="public-calendar-feed">{loaderData.events.map((event) => {
 				const eventUrl = safeHttpUrl(event.registrationUrl) || safeHttpUrl(event.externalUrl) || safeHttpUrl(event.sourceUrl);
-				const imageUrl = safeHttpUrl(event.imageUrl);
+				const imageUrl = safeHttpUrl(event.imageUrl) ?? (isJanuaryGathering(event, event.organizationSlug) ? januaryPoster.imageUrl : null);
 				const date = eventDateParts(event.startsAt);
 				return <article className="public-calendar-feed-card" key={`${event.organizationSlug}-${event.startsAt}-${event.title}`}>
 					<div className="public-calendar-feed-image">{imageUrl ? <img alt="" loading="lazy" referrerPolicy="no-referrer" src={imageUrl} /> : <Icon name="calendar" size={34} />}</div>
