@@ -6469,6 +6469,34 @@ h3 {
 	--poster-ink: #151943;
 	--poster-display: Impact, "Arial Narrow", system-ui, sans-serif;
 }
+.connect-about > header {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	background: var(--poster-blue);
+}
+.connect-roadmap {
+	width: min(100% - 40px, 1080px);
+	margin: clamp(36px, 6vw, 90px) auto;
+}
+.connect-roadmap section {
+	display: grid;
+	grid-template-columns: 1fr 2fr;
+	gap: clamp(16px, 4vw, 64px);
+	border-top: 3px solid var(--poster-ink);
+	padding: clamp(24px, 4vw, 48px) 0;
+}
+.connect-roadmap h2 {
+	color: var(--poster-blue);
+	font: 900 clamp(1.8rem, 3.2vw, 3rem)/1 var(--poster-display);
+	text-transform: uppercase;
+	text-wrap: balance;
+}
+.connect-roadmap p { font-size: 1.1rem; line-height: 1.65; color: var(--poster-ink); }
+.connect-roadmap p + p { margin-top: 1em; }
+.connect-roadmap a { color: var(--poster-blue); font-weight: 800; text-decoration: underline; }
+@media (max-width: 740px) {
+	.connect-about > header, .connect-roadmap section { grid-template-columns: minmax(0, 1fr); }
+}
 .public-home-carousel { background: var(--poster-blue); }
 .public-home-carousel-slides { display: grid; }
 .public-home-carousel-slide {
@@ -6768,7 +6796,7 @@ a.public-upcoming-event-card:hover { box-shadow: var(--shadow-md); transform: tr
 	.public-upcoming-event-card { grid-template-columns: 180px minmax(0, 1fr); }
 }
 
-@media (max-width: 1060px) {
+@media (max-width: 1150px) {
 	.public-menu-button { display: grid; }
 	.public-primary-nav {
 		position: absolute;

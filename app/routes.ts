@@ -11,6 +11,7 @@ export default [
 	route("spotlights/:spotlightId/media", "routes/public-spotlight-media.ts"),
 	layout("routes/public-layout.tsx", [
 		index("routes/public-home.tsx"),
+		route("about", "routes/public-about.tsx"),
 		route("directory", "routes/public-directory.tsx"),
 		route("calendar", "routes/public-calendar.tsx"),
 		route("queer-connection", "routes/public-queer-connection.tsx"),

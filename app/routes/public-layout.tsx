@@ -24,6 +24,7 @@ export default function PublicLayout() {
 			</button>
 			<nav aria-label="Public navigation" className="public-primary-nav">
 				<Link aria-current={homeActive ? "page" : undefined} className={homeActive ? "public-nav-active" : undefined} onClick={() => setMenuOpen(false)} to="/">Home</Link>
+				<NavLink className={({ isActive }) => isActive ? "public-nav-active" : undefined} onClick={() => setMenuOpen(false)} to="/about">About</NavLink>
 				<details className="public-region-menu" key={location.pathname + String(menuOpen)}>
 					<summary>Regions</summary>
 					<div>{dashboardRegions.map((region) => <Link key={region} to={regionPath(region)} aria-current={location.pathname === regionPath(region) ? "page" : undefined} onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); setMenuOpen(false); }}>{region}</Link>)}</div>
